@@ -70,23 +70,13 @@ class DICE(FeaturesDetector):
         """
         :param x: input, will be passed through network
         """
-        if self.model is None:
-            raise ModelNotSetException()
-
-        z = self.model(x)
-        return self.predict_features(z)
+        pass
 
     def predict_features(self, x: Tensor) -> Tensor:
         """
         :param x: features
         """
-        if self.masked_w is None:
-            raise RequiresFittingException()
-
-        vote = x[:, None, :] * self.masked_w.to(x.device)
-        output = vote.sum(2) + self.bias.to(x.device)
-        score = self.detector(output)
-        return score
+        pass
 
     def fit_features(self: Self, z: Tensor, y: Tensor) -> Self:
         """
@@ -95,32 +85,10 @@ class DICE(FeaturesDetector):
         :param z: features
         :param y: labels.
         """
-        known = is_known(y)
-
-        if not known.any():
-            raise ValueError("No ID data")
-
-        z = z[known]
-
-        self.mean_activation = z.mean(dim=0)
-
-        contrib = self.mean_activation[None, :] * self.weight
-        self.threshold = np.percentile(contrib, self.percentile)
-        log.info(f"Threshold is {self.threshold:.2f}")
-        self.masked_w = torch.where(contrib > self.threshold, self.weight, 0).to(z.device)
-        self._is_fitted = True
-        return self
+        pass
 
     def fit(self: Self, data_loader: DataLoader) -> Self:
         """
         :param data_loader: data loader to extract features from. OOD inputs will be ignored.
         """
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        z, y = extract_features(data_loader, self.model, device=device)
-        self.fit_features(z, y)
-        return self
+        pass

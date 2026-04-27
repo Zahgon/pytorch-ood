@@ -70,19 +70,13 @@ class NCI(FeaturesDetector):
         """
         :param data_loader: data loader used to compute :math:`\\mu_g`
         """
-        # fit global mean of features
-        device = next(iter(self.encoder.parameters())).device
-
-        z, y = extract_features(data_loader, self.encoder, device=device)
-
-        return self.fit_features(z)
+        pass
 
     def fit_features(self: Self, z: torch.Tensor, *args, **kwargs) -> Self:
         """
         :param z: input features used to compute :math:`\\mu_g`
         """
-        self.global_mean = z.mean(dim=0)
-        return self
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
@@ -92,18 +86,11 @@ class NCI(FeaturesDetector):
 
         :return: outlier score
         """
-        if self.encoder is None:
-            raise ModelNotSetException
-
-        return self.predict_features(self.encoder(x))
+        pass
 
     def _cos(self, centered_features: Tensor, class_weight_vectors: Tensor) -> Tensor:
         # dot product between class vectors and centered features
-        nom = (centered_features * class_weight_vectors).sum(dim=1)
-
-        # l2 norm of feature vectors, the class_weight_vector norm term gets canceled
-        denom = centered_features.pow(2).sum(dim=1).sqrt()
-        return nom / denom
+        pass
 
     @torch.no_grad()
     def predict_features(self, features: Tensor) -> Tensor:
@@ -112,23 +99,4 @@ class NCI(FeaturesDetector):
 
         :param features: features given by the model
         """
-
-        if self.global_mean is None:
-            raise RequiresFittingException()
-
-        features = features.cpu().float()
-        self.head = self.head.cpu()
-        self.global_mean = self.global_mean.cpu()
-
-        centered_features = features - self.global_mean
-        predicted_class = self.head(features).argmax(dim=1)
-        class_weight_vectors = self.head.weight.data[predicted_class]
-
-        p_score = self._cos(centered_features, class_weight_vectors)
-
-        if self.alpha <= 0:
-            return -p_score
-        else:
-            # TODO: add different options for p-norm, here we use l1
-            feature_norm = features.abs().sum(dim=1)
-            return -p_score - self.alpha * feature_norm
+        pass

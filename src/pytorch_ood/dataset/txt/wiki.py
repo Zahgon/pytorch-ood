@@ -49,35 +49,13 @@ class WikiText2(Dataset):
         self._data = self._load_data()
 
     def _download(self):
-        if self._check_integrity():
-            log.info("Files already downloaded and verified")
-            return
-
-        download_and_extract_archive(
-            url=self.url, download_root=self.root, extract_root=self.root, md5=self.md5
-        )
+        pass
 
     def _load_data(self) -> Tuple:
-        filename = self.filenames[self.split]
-
-        filename = os.path.join(self.root, self.base_dir, filename)
-        x = []
-        with open(filename, "r", encoding="utf8") as f:
-            for line in f:
-                words = line.split()
-                text = " ".join(word for word in words)
-                x.append(text)
-
-        return x
+        pass
 
     def _check_integrity(self):
-        try:
-            self._load_data()
-        except Exception as e:
-            # log.exception(e)
-            return False
-
-        return True
+        pass
 
     def __getitem__(self, index) -> Tuple:
         x = self._data[index]

@@ -10,7 +10,7 @@ from ..utils import apply_reduction, is_known, is_unknown
 
 
 def _energy(logits: torch.Tensor) -> torch.Tensor:
-    return -torch.logsumexp(logits, dim=1)
+    pass
 
 
 class EnergyRegularizedLoss(nn.Module):
@@ -63,38 +63,7 @@ class EnergyRegularizedLoss(nn.Module):
         :param logits: logits
         :param targets: labels
         """
-        regularization = self._regularization(logits, targets)
-        nll = cross_entropy(logits, targets, reduction="none")
-        return apply_reduction(nll + self.alpha * regularization, reduction=self.reduction)
+        pass
 
     def _regularization(self, logits: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
-        energy = torch.zeros(logits.shape[0]).to(logits.device)
-
-        # for classification
-        if len(logits.shape) == 2:
-            known = is_known(y)
-
-            energy[~known] = (self.m_out - _energy(logits[is_unknown(y)])).relu().pow(2)
-            if known.any():
-                energy[known] = (_energy(logits[is_known(y)]) - self.m_in).relu().pow(2)
-
-            if (~known).any():
-                energy[~known] = (self.m_out - _energy(logits[is_unknown(y)])).relu().pow(2)
-
-        # for segmentation
-        elif len(logits.shape) == 4:
-            logits_form = logits.permute(0, 2, 3, 1)
-            if is_known(y).any():
-                energy_in = (_energy(logits_form[is_known(y)]) - self.m_in).relu().pow(2).mean()
-            else:
-                energy_in = 0
-            if is_unknown(y).any():
-                energy_out = (
-                    (_energy(self.m_out - logits_form[is_unknown(y)])).relu().pow(2).mean()
-                )
-            else:
-                energy_out = 0
-            energy = energy_in + energy_out
-        else:
-            raise ValueError(f"Unsupported input shape: {logits.shape}")
-        return energy
+        pass

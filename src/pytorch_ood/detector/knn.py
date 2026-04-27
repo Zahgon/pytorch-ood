@@ -68,26 +68,14 @@ class KNN(FeaturesDetector):
         """
         :param x: inputs, will be passed through model
         """
-        if not self.model:
-            raise ModelNotSetException()
-
-        z = self.model(x)
-        return self.predict_features(z)
+        pass
 
     def predict_features(self, z: Tensor) -> Tensor:
         """
         :param z: features
         :param k: number of neighbors
         """
-
-        if not self._is_fitted:
-            raise RequiresFittingException()
-
-        dist, idx = self.knn.kneighbors(
-            z.detach().cpu().numpy(), n_neighbors=1, return_distance=True
-        )
-
-        return tensor(dist).squeeze(1)
+        pass
 
     def fit_features(self: Self, z: Tensor, labels: Tensor) -> Self:
         """
@@ -96,16 +84,7 @@ class KNN(FeaturesDetector):
         :param z: features
         :param labels: labels for features
         """
-        known = is_known(labels)
-
-        if not known.any():
-            raise ValueError("No ID samples")
-
-        self.knn.fit(z[known].numpy())
-
-        self._is_fitted = True
-
-        return self
+        pass
 
     def fit(self: Self, data_loader: DataLoader) -> Self:
         """
@@ -113,11 +92,4 @@ class KNN(FeaturesDetector):
 
         :param data_loader: data loader
         """
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        z, y = extract_features(model=self.model, data_loader=data_loader, device=device)
-        return self.fit_features(z, y)
+        pass

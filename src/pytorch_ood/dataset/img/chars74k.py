@@ -15,18 +15,7 @@ log = logging.getLogger(__name__)
 
 
 def _get_file_list(dir_name):
-    file_list = os.listdir(dir_name)
-    all_files = list()
-    all_labels = list()
-
-    for entry in file_list:
-        full_path = os.path.join(dir_name, entry)
-        label = int(str(Path(full_path).name).split("Sample")[1]) - 1
-        dir_files = os.listdir(full_path)
-        for files in dir_files:
-            all_files.append(os.path.join(full_path, files))
-            all_labels.append(label)
-    return all_files, all_labels
+    pass
 
 
 class Chars74k(ImageDatasetBase):
@@ -85,30 +74,19 @@ class Chars74k(ImageDatasetBase):
         self._create_class_remapping()
 
     def _check_integrity(self) -> bool:
-        return check_integrity(join(self.root, self.filename_dataset), self.tgz_dataset_md5)
+        pass
 
     def _download(self):
-        if self._check_integrity():
-            return
-
-        download_url(self.url_dataset, self.root, self.filename_dataset, self.tgz_dataset_md5)
-        download_url(self.url_list, self.root, self.filename_list, self.tgz_list_md5)
-        with tarfile.open(os.path.join(self.root, self.filename_dataset), "r:gz") as tar:
-            tar.extractall(path=self.root)
-        with tarfile.open(os.path.join(self.root, self.filename_list), "r:gz") as tar:
-            tar.extractall(path=self.root)
+        pass
 
     def _load(self):
-        self.files, self.labels = _get_file_list(
-            join(self.root, "English", "Img", "GoodImg", "Bmp")
-        )
+        pass
 
     def _create_class_remapping(self):
         """
         For remapping labels into range 0, ..., n_classes - 1
         """
-        labels = np.unique(np.array(self.labels))
-        self.class_mapping = {k: v for k, v in zip(labels, range(len(labels)))}
+        pass
 
     def __len__(self):
         return len(self.files)

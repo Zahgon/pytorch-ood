@@ -29,27 +29,15 @@ log = logging.getLogger(__name__)
 
 
 def get_ab(beta):
-    if np.random.random() < 0.5:
-        a = np.float32(np.random.beta(beta, 1))
-        b = np.float32(np.random.beta(1, beta))
-    else:
-        a = 1 + np.float32(np.random.beta(1, beta))
-        b = -np.float32(np.random.beta(1, beta))
-    return a, b
+    pass
 
 
 def add(img1, img2, beta):
-    a, b = get_ab(beta)
-    img1, img2 = img1 * 2 - 1, img2 * 2 - 1
-    out = a * img1 + b * img2
-    return (out + 1) / 2
+    pass
 
 
 def multiply(img1, img2, beta):
-    a, b = get_ab(beta)
-    img1, img2 = img1 * 2, img2 * 2
-    out = (img1**a) * (img2.clip(1e-37) ** b)
-    return out / 2
+    pass
 
 
 class PixMixDataset(torch.utils.data.Dataset):
@@ -117,28 +105,7 @@ class PixMixDataset(torch.utils.data.Dataset):
         :param orig: original image
         :param mixing_pic: picture to mix in
         """
-        # first, apply one of the augmentations with 50% chance to the original image
-        # TODO: make probability configurable?
-        if np.random.random() < 0.5:
-            mixed = to_tensor(self.augment_input(orig, severity=self.aug_severity))
-        else:
-            mixed = to_tensor(orig)
-
-        # then k times: create an augmented copy of the original, use use the mixing pic
-        # mix whatever you generated into the original image
-        for _ in range(np.random.randint(self.k + 1)):
-            if np.random.random() < 0.5:
-                aug_image_copy = to_tensor(self.augment_input(orig, severity=self.aug_severity))
-            else:
-                aug_image_copy = to_tensor(mixing_pic)
-
-            # mix current image and augmented copy
-            mixed_op = np.random.choice(self.mixings)
-            mixed = mixed_op(mixed, aug_image_copy, self.beta)
-            mixed = torch.clip(mixed, 0, 1)
-
-        return self.normalize(mixed)
+        pass
 
     def augment_input(self, image, severity):
-        op = np.random.choice(self.augmentations)
-        return op(image.copy(), severity)
+        pass

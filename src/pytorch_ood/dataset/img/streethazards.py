@@ -105,16 +105,7 @@ class StreetHazards(ImageDatasetBase):
 
         :param root: root directory for the search
         """
-        current_files = [os.path.join(root, entry) for entry in os.listdir(root)]
-        all_files = []
-
-        for path in current_files:
-            if os.path.isdir(path):
-                all_files += self._get_file_list(path)
-            else:
-                all_files.append(path)
-
-        return all_files
+        pass
 
     def __getitem__(self, index: int) -> Tuple[Any, Any]:
         """

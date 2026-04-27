@@ -68,17 +68,7 @@ class GMM(FeaturesDetector):
 
         :param data_loader: data loader with training data
         """
-        if self.model is None:
-            raise ModelNotSetException()
-
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        z, y = extract_features(data_loader, self.model, device)
-        return self.fit_features(z, y)
+        pass
 
     def fit_features(self: Self, z: Tensor, labels: Tensor) -> Self:
         """
@@ -87,53 +77,13 @@ class GMM(FeaturesDetector):
         :param z: features
         :param labels: class labels
         """
-        known = is_known(labels)
-        if not known.any():
-            raise ValueError("No ID samples found.")
-
-        assert not contains_unknown(labels[known])
-
-        z = z[known].detach().cpu().float()
-        y = labels[known].cpu().long()
-
-        classes = y.unique()
-        n_classes = len(classes)
-        n_total = z.shape[0]
-        d = z.shape[1]
-
-        mu = torch.zeros(n_classes, d)
-        precision = torch.zeros(n_classes, d, d)
-        log_det = torch.zeros(n_classes)
-        log_weights = torch.zeros(n_classes)
-
-        for i, c in enumerate(classes):
-            mask = y == c
-            z_c = z[mask]
-            n_c = z_c.shape[0]
-
-            mu[i] = z_c.mean(dim=0)
-            cov = (z_c - mu[i]).T @ (z_c - mu[i]) / n_c
-            cov += torch.eye(d) * self.reg
-
-            precision[i] = torch.linalg.inv(cov)
-            log_det[i] = torch.linalg.slogdet(cov).logabsdet
-            log_weights[i] = torch.tensor(n_c / n_total).log()
-
-        self._mu = mu
-        self._precision = precision
-        self._log_det = log_det
-        self._log_weights = log_weights
-        return self
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
         :param x: input tensor, will be passed through the model
         """
-        if self.model is None:
-            raise ModelNotSetException()
-
-        z = self.model(x)
-        return self.predict_features(z)
+        pass
 
     def predict_features(self, z: Tensor) -> Tensor:
         """
@@ -142,26 +92,4 @@ class GMM(FeaturesDetector):
         :param z: features
         :return: outlier scores (higher = more OOD)
         """
-        if self._mu is None:
-            raise RequiresFittingException()
-
-        device = self._mu.device
-        z = z.detach().to(device).float()
-
-        # Per-class Mahalanobis distances; use max (closest class) as score.
-        # We omit log-det and mixing-weight terms: they are constant per class and
-        # can push absolute score magnitudes into ranges that cause numerical issues
-        # in downstream metrics (e.g. torchmetrics binary_auroc applies sigmoid).
-        # Using only the Mahalanobis term preserves the ranking while keeping scores
-        # in a well-behaved range.
-        d = z.shape[1]
-        mahal_k = []
-        for k in range(self._mu.shape[0]):
-            diff = z - self._mu[k]  # (N, D)
-            mahal = (diff @ self._precision[k] * diff).sum(dim=1)  # (N,)
-            mahal_k.append(mahal)
-
-        mahal_k = torch.stack(mahal_k, dim=1)  # (N, K)
-        # Use minimum Mahalanobis distance (closest class), normalized by
-        # dimensionality to keep scores in a numerically safe range.
-        return torch.min(mahal_k, dim=1).values / d
+        pass

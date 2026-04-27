@@ -33,8 +33,7 @@ Self = TypeVar("Self")
 
 
 def zero_grad(x):
-    if type(x) is Tensor():
-        torch.fill_(x, 0)
+    pass
 
 
 def odin_preprocessing(
@@ -152,13 +151,4 @@ class ODIN(Detector):
         :param x: input tensor
         :return: outlier scores for each sample
         """
-        x_hat = odin_preprocessing(
-            model=self.model,
-            x=x,
-            eps=self.eps,
-            criterion=self.criterion,
-            temperature=self.temperature,
-            norm_std=self.norm_std,
-        )
-        # returning negative values so higher values indicate greater outlierness
-        return -self.model(x_hat).softmax(dim=1).max(dim=1).values
+        pass

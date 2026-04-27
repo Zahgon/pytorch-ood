@@ -76,7 +76,7 @@ class MCD(Detector):
         """
         Not required
         """
-        return self
+        pass
 
     @staticmethod
     def _switch_mode(model: Module, batch_norm: bool = True) -> bool:
@@ -86,22 +86,7 @@ class MCD(Detector):
         :param batch_norm: set to False if batch-norm should also be in training mode
         :returns: true if model was switched, false otherwise
         """
-        mode_switch = False
-
-        if not model.training:
-            log.debug("Putting model into training mode ... ")
-            mode_switch = True
-
-            model.train()
-
-            if batch_norm:
-                for mod in model.modules():
-                    # reset batch norm layers.
-                    # TODO: are there other layers?
-                    if isinstance(mod, (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d)):
-                        mod.train(False)
-
-        return mode_switch
+        pass
 
     @staticmethod
     @torch.no_grad()
@@ -113,37 +98,7 @@ class MCD(Detector):
         :param batch_norm: keep batch norm layers in evaluation mode
         :return: mean and  variance of softmax normalized model outputs
         """
-        if model is None:
-            raise ModelNotSetException
-
-        mode_switch = MCD._switch_mode(model, batch_norm)
-
-        results = []
-
-        for i in range(samples):
-            output = model(x).softmax(dim=1).cpu()
-            results.append(output)
-
-        if mode_switch:
-            log.debug("Putting model into eval mode ... ")
-            model.eval()
-
-        # samples x batch x classes
-        y = torch.stack(results)
-
-        mean, indices = y.mean(dim=0).max(dim=1)
-        var = y.var(dim=0)
-        mean_var = var.mean(dim=1)
-
-        # if len(y.shape) == 5:
-        #     # samples x batch x classes x height x width
-        #     indices = indices.unsqueeze(1)
-        #     var = torch.gather(var, 1, indices)
-        #     var = var.squeeze(1)
-        # else:
-        #     var = var[torch.arange(y.shape[1]), indices]
-
-        return mean, mean_var
+        pass
 
     @staticmethod
     @torch.no_grad()
@@ -157,38 +112,11 @@ class MCD(Detector):
         :param batch_norm: keep batch norm layers in evaluation mode
         :return: mean softmax output of the model
         """
-        if model is None:
-            raise ModelNotSetException
-
-        mode_switch = MCD._switch_mode(model, batch_norm=batch_norm)
-
-        dev = x.device
-
-        results = None
-        for i in range(samples):
-            output = model(x).softmax(dim=1)
-            if results is None:
-                results = torch.zeros(size=output.shape, device=dev)
-            results += output
-        results /= samples
-
-        if mode_switch:
-            log.debug("Putting model into eval mode ... ")
-            model.eval()
-
-        return results
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
         :param x: input
         :return: outlier score
         """
-        if self.mode == "var":
-            print("calculating variance")
-            return MCD.run(self.model, x, self.n_samples, batch_norm=self.batch_norm)[1]
-
-        return (
-            -MCD.run_mean(self.model, x, self.n_samples, batch_norm=self.batch_norm)
-            .max(dim=1)
-            .values
-        )
+        pass

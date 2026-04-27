@@ -85,7 +85,7 @@ class CIFAR100_ODIN(Benchmark):
         """
         Training dataset
         """
-        return self.train_in
+        pass
 
     def test_sets(self, known=True, unknown=True) -> List[Dataset]:
         """
@@ -95,17 +95,7 @@ class CIFAR100_ODIN(Benchmark):
         :param known: include ID
         :param unknown: include OOD
         """
-
-        if known and unknown:
-            return [self.test_in + other for other in self.test_oods]
-
-        if known and not unknown:
-            return [self.train_in]
-
-        if not known and unknown:
-            return self.ood_datasets
-
-        raise ValueError()
+        pass
 
 
 class CIFAR100_OpenOOD(Benchmark):
@@ -187,7 +177,7 @@ class CIFAR100_OpenOOD(Benchmark):
         """
         Training dataset
         """
-        return self.train_in
+        pass
 
     def test_sets(self, known=True, unknown=True) -> List[Dataset]:
         """
@@ -197,14 +187,4 @@ class CIFAR100_OpenOOD(Benchmark):
         :param known: include ID
         :param unknown: include OOD
         """
-
-        if known and unknown:
-            return [self.test_in + other for other in self.test_oods]
-
-        if known and not unknown:
-            return [self.train_in]
-
-        if not known and unknown:
-            return self.test_oods
-
-        raise ValueError()
+        pass

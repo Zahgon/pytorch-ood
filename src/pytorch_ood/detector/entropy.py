@@ -49,12 +49,11 @@ class Entropy(LogitsDetector):
         """
         :param logits: logits given by your model
         """
-        return self.score(logits)
+        pass
 
     @staticmethod
     def score(logits: Tensor) -> Tensor:
         """
         :param logits: logits of input
         """
-        p = logits.softmax(dim=1).clip(1e-7, 1)
-        return -(p.log() * p).sum(dim=1)
+        pass

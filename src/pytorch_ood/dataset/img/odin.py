@@ -71,16 +71,10 @@ class TinyImageNetCrop(VisionDataset):
         return len(self.files)
 
     def _check_integrity(self) -> bool:
-        root = self.root
-        fpath = os.path.join(root, self.filename)
-        return check_integrity(fpath, self.tgz_md5)
+        pass
 
     def download(self) -> None:
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-
-        download_and_extract_archive(self.url, self.root, filename=self.filename, md5=self.tgz_md5)
+        pass
 
 
 class TinyImageNetResize(TinyImageNetCrop):

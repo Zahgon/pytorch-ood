@@ -31,56 +31,23 @@ def _default_feature_reduce(z: Tensor) -> Tensor:
     - If z is (B, C, H, W): average over spatial dims => (B, C)
     - Otherwise: flatten all but batch => (B, -1)
     """
-    if z.ndim == 2:
-        return z
-    if z.ndim == 4:
-        return z.mean(dim=(2, 3))
-    return z.flatten(start_dim=1)
+    pass
 
 
 def _bin_indices(z_hat: Tensor, m: int) -> Tensor:
     """
     Map z_hat in [0,1] to integer bins in {0,...,m-1}.
     """
-    z_hat = torch.clamp(z_hat, 0.0, 1.0)
-    # edge case: z_hat == 1.0 -> m, clamp to m-1
-    idx = torch.floor(z_hat * m).to(torch.long)
-    return torch.clamp(idx, 0, m - 1)
+    pass
 
 
 def _bin_indices_logit(z_hat: torch.Tensor, m: int, U: float = 10.0) -> torch.Tensor:
-    eps = 1e-6
-    z = z_hat.clamp(eps, 1 - eps)
-    u = torch.log(z) - torch.log1p(-z)  # logit
-    u = u.clamp(-U, U)
-    t = (u + U) / (2 * U)  # in [0,1]
-    idx = (t * m).floor().clamp(0, m - 1).long()
-    return idx
+    pass
 
 
 def _bin_indices_geometric(z_hat: torch.Tensor, m: int, eps: float = 1e-6) -> torch.Tensor:
     # symmetric geometric bins on (0, 1): dense near 0 and 1
-    z = z_hat.clamp(eps, 1 - eps)
-
-    m1 = m // 2
-    m2 = m - m1
-
-    # edges for [eps, 0.5]
-    left = torch.logspace(
-        torch.log10(torch.tensor(eps, device=z.device)),
-        torch.log10(torch.tensor(0.5, device=z.device)),
-        steps=m1 + 1,
-        device=z.device,
-    )
-    # edges for (0.5, 1-eps] mirrored
-    right = 1.0 - left.flip(0)
-
-    # combine (avoid duplicating 0.5)
-    edges = torch.cat([left, right[1:]], dim=0)  # length m+1
-
-    # bucketize gives indices in [0, m]
-    idx = torch.bucketize(z, edges, right=False) - 1
-    return idx.clamp(0, m - 1).long()
+    pass
 
 
 @dataclass
@@ -131,13 +98,7 @@ class NACUE(Detector):
         self._device = torch.device(device) if device is not None else None
 
         def _expand(v, cast):
-            if isinstance(v, (list, tuple)):
-                if len(v) != len(self.layers):
-                    raise ValueError(
-                        "If you pass per-layer hyperparameters, length must match `layers`."
-                    )
-                return [cast(x) for x in v]
-            return [cast(v) for _ in self.layers]
+            pass
 
         self.m_bins = _expand(m_bins, int)
         self.alpha = _expand(alpha, float)
@@ -151,141 +112,15 @@ class NACUE(Detector):
     # ----------------------------- pytorch-ood API -----------------------------
 
     def fit(self, data_loader: DataLoader) -> "NACUE":
-        if self.model is None:
-            raise ModelNotSetException("NACUE requires a model.")
-        self.model.eval()
-
-        if self.device is not None:
-            self.to(self.device)
-
-        self._init_hooks()
-
-        # First pass: initialize histograms (need N per layer)
-        self._stats = []
-        with torch.enable_grad():
-            for batch in data_loader:
-                x = batch[0] if isinstance(batch, (tuple, list)) else batch
-                x = x.to(self.device) if self.device is not None else x
-                self._captured.clear()
-                logits = self.model(x)
-                _ = logits.sum()
-
-                if not self._stats:
-                    for li, z in enumerate(self._captured):
-                        z2 = self.feature_reduce(z)
-                        n = z2.shape[1]
-                        counts = torch.zeros((n, self.m_bins[li]), dtype=torch.long, device="cpu")
-                        self._stats.append(
-                            _LayerStats(m=self.m_bins[li], o_star=self.o_star[li], counts=counts)
-                        )
-                break
-
-        # Second pass: accumulate histograms
-        for batch in data_loader:
-            x = batch[0] if isinstance(batch, (tuple, list)) else batch
-            x = x.to(self.device) if self.device is not None else x
-
-            with torch.enable_grad():
-                self._captured.clear()
-                logits = self.model(x)
-                p = torch.softmax(logits, dim=1)
-                dkl = -(torch.log(p + 1e-12)).mean(dim=1)
-                loss = dkl.sum()
-
-                grads = torch.autograd.grad(
-                    loss,
-                    self._captured,  # list of tensors
-                    retain_graph=False,
-                    create_graph=False,
-                    allow_unused=False,
-                )
-
-                for li, (z, grad) in enumerate(zip(self._captured, grads)):
-                    # grad = torch.autograd.grad(loss, z, retain_graph=True, create_graph=False)[0]
-                    prod = z * grad
-                    p2 = self.feature_reduce(prod)  # (B, N)
-                    z_hat = torch.sigmoid(self.alpha[li] * p2)
-
-                    m = self._stats[li].m
-                    idx = _bin_indices_geometric(z_hat.detach(), m=m)
-                    n = idx.shape[1]
-
-                    neuron_offsets = (
-                        torch.arange(n, device=idx.device, dtype=torch.long) * m
-                    ).view(1, n)
-                    index_flat = (neuron_offsets + idx).flatten()
-
-                    ones = torch.ones_like(index_flat, dtype=torch.long)
-                    counts_flat = self._stats[li].counts.view(-1)
-                    counts_flat.scatter_add_(0, index_flat.to("cpu"), ones.to("cpu"))
-
-        self._fitted = True
-        self._remove_hooks()
-        return self
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
-        if self.model is None:
-            raise ModelNotSetException("NACUE requires a model.")
-        if not self._fitted:
-            raise RequiresFittingException("Call `fit` before `predict`.")
-        self.model.eval()
-        if self.device is not None:
-            self.model.to(self.device)
-            x = x.to(self.device)
-
-        self._init_hooks()
-
-        with torch.enable_grad():
-            self._captured.clear()
-            logits = self.model(x)
-            p = torch.softmax(logits, dim=1)
-            dkl = -(torch.log(p + 1e-12)).mean(dim=1)  # (B,)
-            loss = dkl.sum()
-
-            layer_scores: List[Tensor] = []
-            for li, z in enumerate(self._captured):
-                grad = torch.autograd.grad(loss, z, retain_graph=True, create_graph=False)[0]
-                prod = z * grad
-                p2 = self.feature_reduce(prod)  # (B, N)
-                z_hat = torch.sigmoid(self.alpha[li] * p2)
-
-                m = self._stats[li].m
-                idx = _bin_indices_geometric(z_hat.detach(), m=m)  # (B, N)
-
-                counts = self._stats[li].counts.to(idx.device)  # (N, M)
-                # gather counts for each (sample, neuron)
-                # idx_T: (N, B) to gather along dim=1
-                idx_t = idx.transpose(0, 1)  # (N, B)
-                o = counts.gather(dim=1, index=idx_t).transpose(0, 1).to(torch.float32)  # (B, N)
-
-                phi = torch.clamp(o / float(self._stats[li].o_star), max=1.0)  # (B, N)
-                s = phi.mean(dim=1)  # (B,)
-                layer_scores.append(s)
-
-            id_likeness = torch.stack(layer_scores, dim=0).sum(dim=0)  # (B,)
-            outlier_score = -id_likeness  # pytorch-ood convention: larger => more outlier
-        self._remove_hooks()
-        return outlier_score.detach()
+        pass
 
     # ----------------------------- internals -----------------------------
 
     def _init_hooks(self) -> None:
-        if self._hooks:
-            return
-
-        self._captured = []
-
-        def _hook(_module: Module, _inp: Tuple[Tensor, ...], out: Tensor):
-            # keep tensor in computation graph (no detach)
-            self._captured.append(out)
-
-        for layer in self.layers:
-            self._hooks.append(layer.register_forward_hook(_hook))
+        pass
 
     def _remove_hooks(self) -> None:
-        for h in self._hooks:
-            try:
-                h.remove()
-            except Exception:
-                pass
-        self._hooks.clear()
+        pass

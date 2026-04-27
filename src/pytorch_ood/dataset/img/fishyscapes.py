@@ -86,34 +86,16 @@ class FishyScapes(Dataset):
         ]
 
     def _check_integrity(self):
-        url, filename, md5hash = self.dataset_links[self.version]
-        if not os.path.exists(join(self.root, filename)):
-            return False
-
-        return check_md5(join(self.root, filename), md5hash)
+        pass
 
     def download(self):
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-
-        url, filename, md5hash = self.dataset_links[self.version]
-        download_and_extract_archive(
-            url,
-            self.root,
-            md5=md5hash,
-            filename=filename,
-            extract_root=join(self.root, self.dirname),
-        )
+        pass
 
     def _get_org_img(self, path):
         """
         0000_frankfurt_000001_046504_rgb.npz -> frankfurt/frankfurt_000001_046504_leftImg8bit.png
         """
-        parts = path.split("_")
-        city = parts[1]
-        path = os.path.join(city, "_".join(parts[1:]))
-        return path.replace("rgb.npz", "leftImg8bit.png")
+        pass
 
     def __len__(self):
         return len(self.files)
@@ -205,56 +187,16 @@ class LostAndFound(Dataset):
         self.ano_files.sort()
 
     def _check_integrity(self):
-        url, filename, md5hash = self.annotation_url
-        if not os.path.exists(join(self.root, filename)):
-            return False
-
-        if not check_md5(join(self.root, filename), md5hash):
-            return False
-
-        url, filename, md5hash = self.data_url
-
-        if not os.path.exists(join(self.root, filename)):
-            return False
-
-        if not check_md5(join(self.root, filename), md5hash):
-            return False
-
-        return True
+        pass
 
     def download(self):
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-
-        url, filename, md5hash = self.annotation_url
-        download_and_extract_archive(
-            url,
-            self.root,
-            md5=md5hash,
-            filename=filename,
-            extract_root=join(self.root, self.annotation_dir),
-        )
-
-        url, filename, md5hash = self.data_url
-        download_and_extract_archive(
-            url,
-            self.root,
-            md5=md5hash,
-            filename=filename,
-            extract_root=join(self.root, "lostandfound"),
-        )
+        pass
 
     def _get_org_img(self, ano_path):
         """
         0000_04_Maurener_Weg_8_000000_000030_labels.png -> 04_Maurener_Weg_8/04_Maurener_Weg_8_000000_000030_leftImg8bit.png
         """
-
-        parts = ano_path.split("_")
-        # discard the last three parts
-        direc = "_".join(parts[1:-3])
-        file = "_".join(parts[1:]).replace("_labels.png", "_leftImg8bit.png")
-        return join(direc, file)
+        pass
 
     def __len__(self):
         return len(self.ano_files)

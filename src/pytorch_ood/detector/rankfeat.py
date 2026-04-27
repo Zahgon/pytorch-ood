@@ -104,10 +104,7 @@ class RankFeat(FeatureMapsDetector):
         :param x: input, will be passed through network
         :return: outlier scores
         """
-        x = self.backbone(x)
-        return self.predict_feature_maps(x)
+        pass
 
     def predict_feature_maps(self, x: Tensor) -> Tensor:
-        x = _remove_rank1(x)
-        x = self.head(x)
-        return -self.detector(x)
+        pass

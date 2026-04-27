@@ -58,24 +58,7 @@ class ObjectosphereLoss(nn.Module):
         :param target: target labels :math:`y`
         :return: the loss
         """
-        entropic_loss = self.entropic(logits, target)
-        losses = torch.zeros(size=(logits.shape[0],)).to(logits.device)
-
-        if contains_known(target):
-            known = is_known(target)
-            # todo: this can be optimized
-            losses[known] = (
-                (self.xi - torch.linalg.norm(features[known], ord=2, dim=1)).relu().pow(2)
-            )
-
-        if contains_unknown(target):
-            unknown = is_unknown(target)
-            # todo: this can be optimized
-            losses[unknown] = torch.linalg.norm(features[unknown], ord=2, dim=1).pow(2)
-
-        loss = entropic_loss + self.alpha * losses
-
-        return apply_reduction(loss, self.reduction)
+        pass
 
     @staticmethod
     def score(logits: Tensor) -> Tensor:
@@ -85,6 +68,4 @@ class ObjectosphereLoss(nn.Module):
         :param logits: instance logits
         :return: outlier scores
         """
-        softmax_scores = -logits.softmax(dim=1).max(dim=1).values
-        magn = torch.linalg.norm(logits, ord=2, dim=1)
-        return softmax_scores * magn
+        pass

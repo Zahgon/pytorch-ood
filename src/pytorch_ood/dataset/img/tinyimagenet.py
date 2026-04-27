@@ -89,13 +89,10 @@ class TinyImageNet(VisionDataset):
             self.labels = [-1] * len(self.paths)
 
     def download(self):
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-        download_and_extract_archive(self.url, self.root, filename=self.filename, md5=self.tgz_md5)
+        pass
 
     def _check_integrity(self):
-        return exists(join(self.root, self.dir_name))
+        pass
 
     def __getitem__(self, index: int):
         """

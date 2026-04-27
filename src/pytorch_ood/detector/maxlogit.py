@@ -46,11 +46,11 @@ class MaxLogit(LogitsDetector):
         """
         :param logits: logits as given by the model
         """
-        return MaxLogit.score(logits)
+        pass
 
     @staticmethod
     def score(logits: Tensor) -> Tensor:
         """
         :param logits: logits for samples
         """
-        return -logits.max(dim=1).values
+        pass

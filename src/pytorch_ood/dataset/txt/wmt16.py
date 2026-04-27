@@ -36,31 +36,13 @@ class WMT16Sentences(Dataset):
         self._data = self._load_data()
 
     def _download(self):
-        if self._check_integrity():
-            log.info("Files already downloaded and verified")
-            return
-
-        download_url(self.url, self.root, self.filename, self.md5)
+        pass
 
     def _load_data(self) -> Tuple:
-        filename = os.path.join(self.root, self.filename)
-        x = []
-        with open(filename, "r") as f:
-            for line in f:
-                words = line.split()
-                text = " ".join(word for word in words)
-                x.append(text)
-
-        return x
+        pass
 
     def _check_integrity(self):
-        try:
-            self._load_data()
-        except Exception as e:
-            # log.exception(e)
-            return False
-
-        return True
+        pass
 
     def __getitem__(self, index):
         x = self._data[index]

@@ -53,13 +53,10 @@ class ImageNetA(DatasetFolder):
         )
 
     def _check_integrity(self) -> bool:
-        return check_integrity(join(self.root, self.filename), self.tgz_md5)
+        pass
 
     def download(self) -> None:
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-        download_and_extract_archive(self.url, self.root, filename=self.filename, md5=self.tgz_md5)
+        pass
 
 
 class ImageNetO(ImageNetA):

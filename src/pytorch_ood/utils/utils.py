@@ -43,23 +43,7 @@ def temperature_calibration(
     :param upper: upper bound for the search
     :param eps: minimum change necessary to continue optimization
     """
-    logits = torch.FloatTensor(logits)
-    labels = torch.LongTensor(labels)
-    t_guess = torch.FloatTensor([0.5 * (lower + upper)]).requires_grad_()
-
-    while upper - lower > eps:
-        if torch.autograd.grad(F.cross_entropy(logits / t_guess, labels), t_guess)[0] > 0:
-            upper = 0.5 * (lower + upper)
-        else:
-            lower = 0.5 * (lower + upper)
-        t_guess = t_guess * 0 + 0.5 * (lower + upper)
-
-    t = min(
-        [lower, 0.5 * (lower + upper), upper],
-        key=lambda x: float(F.cross_entropy(logits / x, labels)),
-    )
-
-    return t
+    pass
 
 
 def calc_openness(n_train, n_test, n_target):
@@ -79,8 +63,7 @@ def calc_openness(n_train, n_test, n_target):
 
     :see Paper: `IEEE Explore <https://ieeexplore.ieee.org/abstract/document/6365193>`__
     """
-    frac = 2 * n_train / (n_test + n_target)
-    return 1 - math.sqrt(frac)
+    pass
 
 
 #######################################
@@ -130,25 +113,14 @@ def estimate_class_centers(embedding: Tensor, target: Tensor, num_centers: int =
 
     TODO: the loop can prob. be replaced
     """
-    batch_classes = torch.unique(target).long().to(embedding.device)
-    if num_centers is None:
-        num_centers = torch.max(target) + 1
-    centers = torch.zeros((num_centers, embedding.shape[1]), device=embedding.device)
-    for clazz in batch_classes:
-        centers[clazz] = embedding[target == clazz].mean(dim=0)
-    return centers
+    pass
 
 
 def torch_get_distances(centers, embeddings):
     """
     TODO: this can be done more efficiently
     """
-    n_instances = embeddings.shape[0]
-    n_centers = centers.shape[0]
-    distances = torch.empty((n_instances, n_centers)).to(embeddings.device)
-    for clazz in torch.arange(n_centers):
-        distances[:, clazz] = torch.norm(embeddings - centers[clazz], dim=1, p=2)
-    return distances
+    pass
 
 
 def pairwise_distances(x: Tensor, y: Tensor = None) -> Tensor:
@@ -219,11 +191,10 @@ class TensorBuffer(object):
         :param key: tensor identifier
         :return: random tensor
         """
-        index = torch.randint(0, len(self._buffer[key]), size=(1,))
-        return self._buffer[key][index]
+        pass
 
     def keys(self) -> KeysView:
-        return self._buffer.keys()
+        pass
 
     def get(self, key) -> Tensor:
         """
@@ -242,9 +213,7 @@ class TensorBuffer(object):
         """
         Clears the buffer
         """
-        log.debug("Clearing buffer")
-        self._buffer.clear()
-        return self
+        pass
 
     def save(self: Self, path) -> Self:
         """
@@ -252,9 +221,7 @@ class TensorBuffer(object):
 
         :return: self
         """
-        d = {k: self.get(k).cpu() for k in self._buffer.keys()}
-        torch.save(d, path)
-        return self
+        pass
 
 
 def apply_reduction(tensor: Tensor, reduction: str) -> Tensor:
@@ -277,10 +244,7 @@ def fix_random_seed(seed: int = 12345) -> None:
 
     :param seed: seed to set
     """
-    torch.manual_seed(seed)
-    torch.cuda.manual_seed_all(seed)
-    random.seed(seed)
-    np.random.seed(seed)
+    pass
 
 
 def extract_feature_avg(

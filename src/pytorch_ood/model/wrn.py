@@ -53,22 +53,7 @@ class BasicBlock(nn.Module):
         )
 
     def forward(self, x):
-        if not self.equalInOut:
-            x = self.relu1(self.bn1(x))
-        else:
-            out = self.relu1(self.bn1(x))
-        if self.equalInOut:
-            out = self.relu2(self.bn2(self.conv1(out)))
-        else:
-            out = self.relu2(self.bn2(self.conv1(x)))
-        if self.droprate > 0:
-            out = F.dropout(out, p=self.droprate, training=self.training)
-        out = self.conv2(out)
-        if not self.equalInOut:
-            return torch.add(self.convShortcut(x), out)
-
-        else:
-            return torch.add(x, out)
+        pass
 
 
 class NetworkBlock(nn.Module):
@@ -77,20 +62,10 @@ class NetworkBlock(nn.Module):
         self.layer = self._make_layer(block, in_planes, out_planes, nb_layers, stride, dropRate)
 
     def _make_layer(self, block, in_planes, out_planes, nb_layers, stride, dropRate):
-        layers = []
-        for i in range(nb_layers):
-            layers.append(
-                block(
-                    i == 0 and in_planes or out_planes,
-                    out_planes,
-                    i == 0 and stride or 1,
-                    dropRate,
-                )
-            )
-        return nn.Sequential(*layers)
+        pass
 
     def forward(self, x):
-        return self.layer(x)
+        pass
 
 
 class WideResNet(nn.Module):
@@ -207,43 +182,14 @@ class WideResNet(nn.Module):
         Return normalization standard deviation values for pretrained model. This is sometimes required, for example for
         :class:`pytorch_ood.detector.ODIN`.
         """
-        if pretrained in ["cifar10-pt", "cifar100-pt"]:
-            return [x / 255 for x in [63.0, 62.1, 66.7]]
-
-        raise ValueError("Unknown Model")
+        pass
 
     @staticmethod
     def transform_for(pretrained: str) -> tvt.Compose:
         """
         Return pre-processing used for the evaluation of a pretrained model
         """
-        if pretrained in ["cifar10-pt", "cifar100-pt", "er-cifar10-tune"]:
-            # Setup preprocessing
-            mean = [x / 255 for x in [125.3, 123.0, 113.9]]
-            std = [x / 255 for x in [63.0, 62.1, 66.7]]
-            trans = tvt.Compose(
-                [
-                    tvt.Resize(size=(32, 32)),
-                    ToRGB(),
-                    tvt.ToTensor(),
-                    tvt.Normalize(std=std, mean=mean),
-                ]
-            )
-            return trans
-        elif pretrained in ["imagenet32-nocifar"]:
-            mean = [0.5] * 3
-            std = [0.5] * 3
-            trans = tvt.Compose(
-                [
-                    tvt.Resize(size=(32, 32)),
-                    ToRGB(),
-                    tvt.ToTensor(),
-                    tvt.Normalize(std=std, mean=mean),
-                ]
-            )
-            return trans
-
-        raise ValueError("Unknown Model")
+        pass
 
     def forward(self, x: Tensor) -> Tensor:
         """
@@ -252,103 +198,28 @@ class WideResNet(nn.Module):
         :param x: input images
         :return: class logits
         """
-        out = self.conv1(x)
-        out = self.block1(out)
-        out = self.block2(out)
-        out = self.block3(out)
-        out = self.relu(self.bn1(out))
-        out = F.avg_pool2d(out, 8)
-        out = out.view(-1, self.nChannels)
-        return self.fc(out)
+        pass
 
     def features_before_pool(self, x: Tensor) -> Tensor:
-        out = self.conv1(x)
-        out = self.block1(out)
-        out = self.block2(out)
-        out = self.block3(out)
-        out = self.relu(self.bn1(out))
-        return out
+        pass
 
     def forward_from_before_pool(self, x: Tensor) -> Tensor:
-        out = F.avg_pool2d(x, 8)
-        out = out.view(-1, self.nChannels)
-        return self.fc(out)
+        pass
 
     def features(self, x: Tensor) -> Tensor:
         """
         Extracts (flattened) features before the last fully connected layer.
         """
-        out = self.conv1(x)
-        out = self.block1(out)
-        out = self.block2(out)
-        out = self.block3(out)
-        out = self.relu(self.bn1(out))
-        out = F.avg_pool2d(out, 8)
-        out = out.view(-1, self.nChannels)
-        return out
+        pass
 
     def feature_list(self, x: Tensor) -> List[Tensor]:
         """
         Extracts features after encoder, pooling, and fully connected layer
         """
-        out_list = []
-        out = self.conv1(x)
-        out = self.block1(out)
-        out = self.block2(out)
-        out = self.block3(out)
-        out = self.relu(self.bn1(out))
-        out_list.append(out)
-        out = F.avg_pool2d(out, 8)
-        out_list.append(out)
-        out = out.view(-1, self.nChannels)
-        out_list.append(self.fc(out))
-        return out_list
+        pass
 
     def _from_pretrained(self, name: str):
         """
         Load pre-trained weights
         """
-        urls = {
-            "imagenet32": "https://github.com/hendrycks/pre-training/raw/master/downsampled_train/snapshots/40_2/imagenet_wrn_baseline_epoch_99.pt",
-            "imagenet32-nocifar": "https://github.com/hendrycks/pre-training/raw/master/uncertainty/CIFAR/snapshots/imagenet/cifar10_excluded/imagenet_wrn_baseline_epoch_99.pt",
-            "oe-cifar100-tune": "https://github.com/hendrycks/outlier-exposure/raw/master/CIFAR/snapshots/oe_tune/cifar100_wrn_oe_tune_epoch_9.pt",
-            "oe-cifar10-tune": "https://github.com/hendrycks/outlier-exposure/raw/master/CIFAR/snapshots/oe_tune/cifar10_wrn_oe_tune_epoch_9.pt",
-            "er-cifar10-tune": "https://github.com/wetliu/energy_ood/raw/master/CIFAR/snapshots/energy_ft/cifar10_wrn_s1_energy_ft_epoch_9.pt",
-            "er-cifar100-tune": "https://github.com/wetliu/energy_ood/raw/master/CIFAR/snapshots/energy_ft/cifar100_wrn_s1_energy_ft_epoch_9.pt",
-            "cifar100-pt": "https://github.com/wetliu/energy_ood/raw/master/CIFAR/snapshots/pretrained/cifar100_wrn_pretrained_epoch_99.pt",
-            "cifar10-pt": "https://github.com/wetliu/energy_ood/raw/master/CIFAR/snapshots/pretrained/cifar10_wrn_pretrained_epoch_99.pt",
-            "cifar10-pixmix": "https://cse.ovgu.de/files/cifar10-pixmix.pt",
-            "cifar100-pixmix": "https://cse.ovgu.de/files/cifar100-pixmix.pt",
-        }
-
-        file_name = f"wrn-{name}.pt"
-
-        if name in urls.keys():
-            state_dict = load_state_dict_from_url(
-                url=urls[name], map_location="cpu", file_name=file_name
-            )
-
-        else:
-            raise ValueError(f"Unknown model identifier. Possible values are {list(urls)}")
-
-        if "pixmix" in name:
-            state_dict = state_dict["state_dict"]
-            new_state_dict = copy.copy(state_dict)
-
-            for key in state_dict.keys():
-                if "conv_shortcut" in key:
-                    new_state_dict[key.replace("conv_shortcut", "convShortcut")] = state_dict[key]
-                    del new_state_dict[key]
-
-            state_dict = new_state_dict
-
-        # get last key in dict
-        key = list(state_dict.keys())[-1]
-        if key.startswith("module."):
-            new_state_dict = {}
-            for name, param in state_dict.items():
-                new_state_dict[name.replace("module.", "")] = param
-
-            state_dict = new_state_dict
-
-        self.load_state_dict(state_dict)
+        pass

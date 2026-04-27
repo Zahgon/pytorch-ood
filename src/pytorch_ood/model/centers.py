@@ -33,26 +33,25 @@ class ClassCenters(nn.Module):
 
     @property
     def num_classes(self) -> int:
-        return self.params.shape[0]
+        pass
 
     @property
     def n_features(self) -> int:
-        return self.params.shape[1]
+        pass
 
     @property
     def params(self) -> nn.Parameter:
         """
         Class centers :math:`\\mu`
         """
-        return self._params
+        pass
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
         :param x: samples
         :returns: pairwise squared distance of samples to each center
         """
-        assert x.shape[1] == self.n_features
-        return utils.pairwise_distances(x, self.params)
+        pass
 
     def predict(self, x: torch.Tensor) -> torch.Tensor:
         """
@@ -61,8 +60,7 @@ class ClassCenters(nn.Module):
         :param x: embeddings of samples
         :returns: normalized pairwise distance of samples to each center
         """
-        distances = utils.pairwise_distances(x, self.params)
-        return nn.functional.softmin(distances, dim=1)
+        pass
 
 
 class RunningCenters(nn.Module):
@@ -92,25 +90,16 @@ class RunningCenters(nn.Module):
         """
         :return: current class center estimates
         """
-        return self.running_centers
+        pass
 
     def reset(self) -> None:
         """
         Resets the running stats of online class center estimates.
         """
-        log.info("Reset running stats")
-        nn.init.zeros_(self.running_centers)
-        nn.init.zeros_(self.num_batches_tracked)
+        pass
 
     def calculate_centers(self, embeddings, target) -> torch.Tensor:
-        mu = torch.full(
-            size=(self.num_classes, self.n_embedding),
-            fill_value=float("NaN"),
-            device=embeddings.device,
-        )
-        for clazz in target.unique(sorted=False):
-            mu[clazz] = embeddings[target == clazz].mean(dim=0)  # all instances of this class
-        return mu
+        pass
 
     def update(self, x: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
         """
@@ -120,15 +109,7 @@ class RunningCenters(nn.Module):
         :param target: class labels
         :return: per class mean of inputs
         """
-        batch_classes = torch.unique(target, sorted=False)
-        n_instances = x.shape[0]
-        # calculate empirical centers
-        mu = self.calculate_centers(x, target)
-        # update running mean centers
-        cma = mu[batch_classes] + self.running_centers[batch_classes] * self.num_batches_tracked
-        self.running_centers[batch_classes] = cma / (self.num_batches_tracked + 1)
-        self.num_batches_tracked += 1
-        return mu
+        pass
 
     def forward(self, x: torch.Tensor):
         """
@@ -137,4 +118,4 @@ class RunningCenters(nn.Module):
         :param x:
         :return:  distance matrix
         """
-        return utils.pairwise_distances(self.centers, x)
+        pass

@@ -81,24 +81,7 @@ class MultiMahalanobis(StructuredDetector):
         :param data_loader: dataset to fit on.
         :return:
         """
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        zs = []
-
-        for layer_idx in range(len(self.model)):
-            # NOTE: this could be done more efficiently
-            model = Sequential(*self.model[: layer_idx + 1])
-            log.debug(f"Extracting for layer {layer_idx}")
-            z, y = extract_feature_avg(data_loader, model, device)
-            log.debug(f"Extracted {z.shape} features for {y.shape[0]} samples.")
-
-            zs.append(z)
-
-        return self.fit_structured(zs, y)
+        pass
 
     def fit_structured(self: Self, zs: List[Tensor], y: Tensor) -> Self:
         """
@@ -108,61 +91,11 @@ class MultiMahalanobis(StructuredDetector):
         :param y: class labels
         :return:
         """
-        device = self.device or zs[0].device
-
-        y = y.to(device)
-
-        classes = y.unique()
-
-        # we assume here that all class 0 >= labels <= classes.max() exist
-        assert len(classes) == classes.max().item() + 1
-        assert not contains_unknown(classes)
-
-        n_classes = len(classes)
-
-        for layer_idx, z in enumerate(zs):
-            org_device = z.device
-            z = z.to(device)
-            log.debug(
-                f"Calculating mahalanobis parameters for layer {layer_idx} with {n_classes=} {z.shape=} {y.shape=}"
-            )
-
-            mu = torch.zeros(size=(n_classes, z.shape[-1]), device=device)
-            cov = torch.zeros(size=(z.shape[-1], z.shape[-1]), device=device)
-
-            for clazz in range(n_classes):
-                idxs = y.eq(clazz)
-                assert idxs.sum() != 0
-                z_c = z[idxs]
-                mu[clazz] = z_c.mean(dim=0)
-                cov += (z_c - mu[clazz]).T.mm(z_c - mu[clazz])
-
-            cov += torch.eye(cov.shape[0], device=cov.device) * 1e-6
-            precision = torch.linalg.inv(cov)
-
-            self.mu.append(mu)
-            self.cov.append(cov)
-            self.precision.append(precision)
-            z = z.to(org_device)
-
-        return self
+        pass
 
     def _calc_gaussian_scores(self, z: Tensor, layer_idx) -> Tensor:
         """ """
-        features = z.view(z.size(0), z.size(1), -1)
-        features = torch.mean(features, 2)
-        md_k = []
-
-        # calculate per class scores
-        for clazz in range(self.n_classes):
-            centered_z = features.data - self.mu[layer_idx][clazz]
-            term_gau = (
-                -0.5
-                * torch.mm(torch.mm(centered_z, self.precision[layer_idx]), centered_z.t()).diag()
-            )
-            md_k.append(term_gau.view(-1, 1))
-
-        return torch.cat(md_k, 1)
+        pass
 
     def predict_structured(self, zs: List[Tensor], device=None) -> Tensor:
         """
@@ -172,57 +105,17 @@ class MultiMahalanobis(StructuredDetector):
         :param zs: list of per-layer features
         :param device: device to use for computations
         """
-        if not self.mu:
-            raise RequiresFittingException
-
-        if not device:
-            device = zs[0].shape
-
-        batch_size = zs[0].shape[0]
-
-        scores = torch.empty(batch_size, len(zs), device=device)
-
-        for layer_idx, z in enumerate(zs):
-            org_device = z.device
-            z = z.to(device)
-            md_k = self._calc_gaussian_scores(z, layer_idx)
-            z = z.to(org_device)
-
-            score = -torch.max(md_k, dim=1).values
-            scores[:, layer_idx] = self.alpha[layer_idx] * score
-
-        return scores.sum(dim=1)
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
         :param x: input tensor
         """
-        if not self.model:
-            raise ModelNotSetException
-
-        if not self.mu:
-            raise RequiresFittingException
-
-        zs = []
-
-        device = x.device
-
-        for layer_idx in range(len(self.model)):
-            # NOTE: This could be done more efficiently
-            model = Sequential(*self.model[: layer_idx + 1])
-            z = model(x)
-            # TODO: use mean over feature planes?
-            z = z.mean(dim=(2, 3)).view(z.shape[0], -1)
-            zs.append(z)
-
-        return self.predict_structured(zs, device=device)
+        pass
 
     @property
     def n_classes(self):
         """
         Number of classes the model is fitted for
         """
-        if not self.mu:
-            raise RequiresFittingException
-
-        return self.mu[0].shape[0]
+        pass

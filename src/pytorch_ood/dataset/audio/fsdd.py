@@ -53,24 +53,13 @@ class FSDD(Dataset):
         self._data = self._load_data()
 
     def _download(self):
-        if self._check_integrity():
-            log.info("Files already downloaded and verified")
-            return
-
-        download_and_extract_archive(
-            url=self.url, download_root=self.root, extract_root=self.root, md5=self.md5
-        )
+        pass
 
     def _load_data(self):
-        return list(glob.glob(join(self.root, self.base_folder, "*.wav")))
+        pass
 
     def _check_integrity(self) -> bool:
-        try:
-            if len(self._load_data()) > 0:
-                return True
-            return False
-        except Exception as e:
-            return False
+        pass
 
     def __getitem__(self, index):
         """

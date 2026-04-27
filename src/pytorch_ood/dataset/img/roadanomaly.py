@@ -68,35 +68,7 @@ class RoadAnomaly(ImageDatasetBase):
 
         :param root: root directory for the search
         """
-        current_files = [entry for entry in os.listdir(join(root, "frames"))]
-
-        all_images = []
-        all_masks = []
-
-        for path in current_files:
-            if path.endswith(".jpg"):
-                all_images.append(join(root, "frames", path))
-                all_masks.append(
-                    join(
-                        root,
-                        "frames",
-                        f"{path.replace('.jpg', '')}.labels",
-                        "labels_semantic.png",
-                    )
-                )
-
-        assert len(all_images) == len(all_masks)
-        if len(all_images) == 0:
-            log.error("No images found in the directory")
-        if len(all_masks) == 0:
-            log.error("No masks found in the directory")
-        if len(all_images) != len(all_masks):
-            raise Exception(
-                f"Number of images and masks do not match: num_img:{len(all_images)}, num_masks:{len(all_masks)}"
-            )
-        if len(all_images) != 60:
-            raise Exception(f"Not Enough Images are found: {len(all_images)}")
-        return all_images, all_masks
+        pass
 
     def __getitem__(self, index: int) -> Tuple[Any, Any]:
         """

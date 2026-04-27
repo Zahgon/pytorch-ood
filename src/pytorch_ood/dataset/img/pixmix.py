@@ -71,26 +71,10 @@ class PixMixExampleDatasets(VisionDataset):
         return len(self.files)
 
     def _check_integrity(self) -> bool:
-        fpath = os.path.join(self.root, self.filename)
-        return check_integrity(fpath, self.md5sum)
+        pass
 
     def download(self) -> None:
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-
-        try:
-            import gdown
-
-            archive = os.path.join(self.root, self.filename)
-            if not gdown.download(id=self.google_drive_id, output=archive):
-                raise Exception("File must be downloaded manually")
-
-            log.info("Extracting {archive} to {self.root}")
-            extract_archive(archive, self.root, remove_finished=False)
-
-        except ImportError:
-            raise ImportError("You have to install 'gdown' to use this dataset.")
+        pass
 
 
 class FeatureVisDataset(PixMixExampleDatasets):

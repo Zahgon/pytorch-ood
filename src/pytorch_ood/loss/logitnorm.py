@@ -57,4 +57,4 @@ class LogitNorm(Module):
         :param logits:  logits as predicted by the model
         :param target:  labels
         """
-        return logit_norm_loss(logits, target, self.t, self.reduction)
+        pass

@@ -169,12 +169,7 @@ class Detector(ABC):
 
         :raise ModelNotSetException: if model was not set
         """
-        if self.requires_fit:
-            raise NotImplementedError(
-                f"{type(self).__name__} requires fitting and must implement fit()."
-            )
-
-        return self
+        pass
 
     @abstractmethod
     def predict(self, x: Tensor) -> Tensor:
@@ -209,10 +204,7 @@ class LogitsDetector(Detector):
     @staticmethod
     def _wrap_representation_method(method):
         def wrapped(self, *args, **kwargs):
-            device = self.device
-            if device is not None:
-                args, kwargs = self._move_tensor_arguments_to_device(args, kwargs, device)
-            return method(self, *args, **kwargs)
+            pass
 
         wrapped.__name__ = method.__name__
         wrapped.__doc__ = method.__doc__
@@ -226,14 +218,7 @@ class LogitsDetector(Detector):
         :param x: input batch
         :return: outlier scores
         """
-        if not hasattr(self, "model") or self.model is None:
-            raise ModelNotSetException
-
-        detector_device = self.device
-        if detector_device is not None:
-            x = x.to(detector_device)
-
-        return self.predict_logits(self.model(x))
+        pass
 
     def fit(self: Self, data_loader: DataLoader) -> Self:
         """
@@ -241,19 +226,7 @@ class LogitsDetector(Detector):
 
         :param data_loader: loader to extract logits from
         """
-        if not hasattr(self, "model") or self.model is None:
-            raise ModelNotSetException
-
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        from .utils import extract_features
-
-        z, y = extract_features(data_loader=data_loader, model=self.model, device=device)
-        return self.fit_logits(z, y)
+        pass
 
     def fit_logits(self: Self, logits: Tensor, y: Tensor) -> Self:
         """
@@ -292,10 +265,7 @@ class FeaturesDetector(Detector):
     @staticmethod
     def _wrap_representation_method(method):
         def wrapped(self, *args, **kwargs):
-            device = self.device
-            if device is not None:
-                args, kwargs = self._move_tensor_arguments_to_device(args, kwargs, device)
-            return method(self, *args, **kwargs)
+            pass
 
         wrapped.__name__ = method.__name__
         wrapped.__doc__ = method.__doc__
@@ -339,10 +309,7 @@ class FeatureMapsDetector(Detector):
     @staticmethod
     def _wrap_representation_method(method):
         def wrapped(self, *args, **kwargs):
-            device = self.device
-            if device is not None:
-                args, kwargs = self._move_tensor_arguments_to_device(args, kwargs, device)
-            return method(self, *args, **kwargs)
+            pass
 
         wrapped.__name__ = method.__name__
         wrapped.__doc__ = method.__doc__

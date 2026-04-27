@@ -48,8 +48,7 @@ class ImageDatasetBase(VisionDataset):
         self.files = self._load_files()
 
     def _load_files(self):
-        self.basedir = os.path.join(self.root, self.base_folder)
-        return [join(self.basedir, img) for img in os.listdir(self.basedir)]
+        pass
 
     def __getitem__(self, index: int) -> Tuple[Any, Any]:
         """
@@ -77,11 +76,7 @@ class ImageDatasetBase(VisionDataset):
         return len(self.files)
 
     def _check_integrity(self) -> bool:
-        fpath = os.path.join(self.root, self.filename)
-        return check_integrity(fpath, self.md5hash)
+        pass
 
     def download(self) -> None:
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-        download_and_extract_archive(self.url, self.root, filename=self.filename, md5=self.md5hash)
+        pass

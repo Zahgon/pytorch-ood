@@ -36,11 +36,4 @@ class BackgroundClassLoss(torch.nn.Module):
 
         :return: Cross-Entropy for remapped samples
         """
-        if (targets >= self.num_classes).any():
-            raise ValueError(f"Target label to large: {targets.max()}")
-
-        unknown = is_unknown(targets)
-        if unknown.any():
-            targets[unknown] = self.num_classes
-
-        return F.cross_entropy(logits, targets, reduction=self.reduction)
+        pass

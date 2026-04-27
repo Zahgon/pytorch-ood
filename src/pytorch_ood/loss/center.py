@@ -58,24 +58,14 @@ class CenterLoss(nn.Module):
         """
         :return: the :math:`\\mu` for all classes
         """
-        return self._centers
+        pass
 
     def _init_centers(self):
         # In the published code, Wen et al. initialize centers randomly.
         # However, this might bot be optimal if the loss is used without an additional
         # inter-class-discriminability term.
         # The Class Anchor Clustering initializes the centers as scaled unit vectors.
-        if self.num_classes == self.feat_dim:
-            torch.nn.init.eye_(self._centers._params)
-            if not self._centers._params.requires_grad:
-                self._centers._params.mul_(self.magnitude)
-        # Orthogonal could also be a good option. this can also be used if the embedding dimensionality is
-        # different then the number of classes
-        # torch.nn.init.orthogonal_(self.centers, gain=10)
-        else:
-            torch.nn.init.normal_(self.centers.params)
-            if self.magnitude != 1:
-                log.warning("Not applying magnitude parameter.")
+        pass
 
     def forward(self, distmat: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
         """
@@ -85,19 +75,4 @@ class CenterLoss(nn.Module):
         :param target: ground truth labels with shape (batch_size).
         :returns: the loss values
         """
-        known = is_known(target)
-
-        if known.any():
-            distmat = distmat[known]
-            target = target[known]
-            batch_size = distmat.size(0)
-
-            classes = torch.arange(self.num_classes).long().to(distmat.device)
-            target = target.unsqueeze(1).expand(batch_size, self.num_classes)
-            mask = target.eq(classes.expand(batch_size, self.num_classes))
-            dist = (distmat - self.radius).relu() * mask.float()
-            loss = dist.clamp(min=1e-12, max=1e12).mean()
-        else:
-            loss = torch.tensor(0.0, device=distmat.device)
-
-        return loss
+        pass

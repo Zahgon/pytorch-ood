@@ -66,14 +66,13 @@ class DeepSVDDLoss(torch.nn.Module):
         """
         The center :math:`\\mu`
         """
-        return self._center
+        pass
 
     def distance(self, x: Tensor) -> Tensor:
         """
         :return: calculates :math:`\\lVert x - \\mu \\rVert^2 - r^2`
         """
-        # squeeze class dimension
-        return self._center(x).squeeze(1) - self.radius.pow(2)
+        pass
 
     def forward(self, x: Tensor, y: Optional[Tensor] = None) -> Tensor:
         """
@@ -81,8 +80,7 @@ class DeepSVDDLoss(torch.nn.Module):
         :param y: target labels (either ID or OOD). If not given, will assume all samples are IN.
         :return: :math:`\\lVert x - \\mu \\rVert^2 - r^2`
         """
-        loss = DeepSVDDLoss.svdd_loss(x, self.center, radius=self.radius, y=y)
-        return apply_reduction(loss, self.reduction)
+        pass
 
     @staticmethod
     def svdd_loss(
@@ -100,17 +98,7 @@ class DeepSVDDLoss(torch.nn.Module):
         :param radius: radius of sphere
         :param y: Optional labels.
         """
-        if y is not None:
-            known = is_known(y)
-        else:
-            known = torch.ones(size=(x.shape[0],)).bool()
-
-        loss = torch.zeros(size=(x.shape[0],)).to(x.device)
-
-        if known.any():
-            loss[known] = (center(x[known]).squeeze(1) - radius.pow(2)).relu()
-
-        return loss
+        pass
 
 
 class SSDeepSVDDLoss(torch.nn.Module):
@@ -138,7 +126,7 @@ class SSDeepSVDDLoss(torch.nn.Module):
         """
         The center :math:`\\mu`
         """
-        return self._center
+        pass
 
     def forward(self, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         """
@@ -146,14 +134,4 @@ class SSDeepSVDDLoss(torch.nn.Module):
         :param y: target labels
         :return:
         """
-        known = is_known(y)
-        loss = torch.zeros(size=(x.shape[0],))
-
-        if known.any():
-            loss[known] = self._center(x[known]).squeeze(1).pow(2)
-
-        # TODO
-        if (~known).any():
-            loss[~known] = 1 / self._center(x[~known]).squeeze(1).pow(2)
-
-        return apply_reduction(loss, self.reduction)
+        pass

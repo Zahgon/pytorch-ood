@@ -85,21 +85,10 @@ class SuMNIST(Dataset):
         return len(self.x)
 
     def _check_integrity(self) -> bool:
-        for file, hash in SuMNIST.files.items():
-            fpath = os.path.join(self.root, file)
-            if not check_integrity(fpath, hash):
-                return False
-
-        return True
+        pass
 
     def download(self):
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-
-        for file, hash in SuMNIST.files.items():
-            url = SuMNIST.url + file
-            download_url(url, self.root, md5=hash)
+        pass
 
     def __getitem__(self, index):
         img = self.x[index]

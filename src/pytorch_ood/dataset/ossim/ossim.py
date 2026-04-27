@@ -125,117 +125,42 @@ class DynamicOSS(OpenSetSimulation):
 
     @property
     def kkc(self) -> Set:
-        c = set()
-        for subset in ["train", "val", "test"]:
-            c = c.union(self.classes[subset]["kkc"])
-        return c
+        pass
 
     @property
     def kuc(self) -> Set:
-        c = set()
-        for subset in ["train", "val", "test"]:
-            c = c.union(self.classes[subset]["kuc"])
-        return c
+        pass
 
     @property
     def uuc(self) -> Set:
-        c = set()
-        for subset in ["train", "val", "test"]:
-            c = c.union(self.classes[subset]["uuc"])
-        return c
+        pass
 
     def __repr__(self):
         return f"DynamicOSSim({self._dataset}, seed={self.seed})"
 
     def _get_subset(self, stage, in_dist, out_dist):
-        indices = []
-        if in_dist:
-            indices.extend(self.indices[stage]["kkc"])
-        if out_dist:
-            indices.extend(self.indices[stage]["kuc"])
-            indices.extend(self.indices[stage]["uuc"])
-        return Subset(self._dataset, indices)
+        pass
 
     def train_dataset(self, in_dist: bool = True, out_dist: bool = True) -> Subset:
-        return self._get_subset("train", in_dist, out_dist)
+        pass
 
     def val_dataset(self, in_dist: bool = True, out_dist: bool = True) -> Subset:
-        return self._get_subset("val", in_dist, out_dist)
+        pass
 
     def test_dataset(self, in_dist: bool = True, out_dist: bool = True) -> Subset:
-        return self._get_subset("test", in_dist, out_dist)
+        pass
 
     @property
     def unique_targets(self):
-        return self._unique_targets
+        pass
 
     def _split(self, seed):
         # make sure results are stable
-        rng: np.random.Generator = np.random.default_rng(seed=seed)
-        log.debug(
-            f"Creating ossim for dataset with {len(self._dataset)} samples and {len(self.unique_targets)} classes"
-        )
-        # split classes
-        perm_class = rng.permutation(self.unique_targets)
-        train_out_c = perm_class[: self.out_train]
-        val_out_c = perm_class[self.out_train : self.out_train + self.out_val]
-        test_out_c = perm_class[
-            self.out_train + self.out_val : self.out_train + self.out_val + self.out_test
-        ]
-        train_in_c = perm_class[self.out_train + self.out_val + self.out_test :]
-        log.debug(f"KKC ({len(train_in_c)}): {train_in_c}")
-        log.debug(f"KUC ({len(train_out_c)}): {train_out_c}")
-        log.debug(f"UUC [test] ({len(test_out_c)}): {test_out_c}")
-        log.debug(f"UUC [val] ({len(val_out_c)}): {val_out_c}")
-        # get indexes of samples for each class
-        for target in self.unique_targets:
-            idx = np.arange(len(self._dataset))[self._targets == target]
-            self.class2idx[target] = idx
-            log.debug(f"{target} -> {len(idx)}")
-        # split samples into sets
-        # known known classes -> train, val and test
-        for clazz in train_in_c:
-            perm_idx = rng.permutation(self.class2idx[clazz])
-            # log.debug(f"kkc {clazz} -> {perm_idx}")
-            n_train = int(len(perm_idx) * self.r_train)
-            n_val = int(len(perm_idx) * self.r_val)
-            self.indices["train"]["kkc"].extend(perm_idx[:n_train])
-            self.indices["val"]["kkc"].extend(perm_idx[n_train : n_train + n_val])
-            self.indices["test"]["kkc"].extend(perm_idx[n_train + n_val :])
-            for stage in ["train", "val", "test"]:
-                self.classes[stage]["kkc"].append(clazz)
-                self.indices[stage]["kkc"].sort()
-        # known unknown classes  -> train, val and test
-        for clazz in train_out_c:
-            perm_idx = rng.permutation(self.class2idx[clazz])
-            log.debug(f"kuc {clazz} -> {perm_idx}")
-            n_train = int(len(perm_idx) * self.r_train)
-            n_val = int(len(perm_idx) * self.r_val)
-            self.indices["train"]["kuc"].extend(perm_idx[:n_train])
-            self.indices["val"]["kuc"].extend(perm_idx[n_train : n_train + n_val])
-            self.indices["test"]["kuc"].extend(perm_idx[n_train + n_val :])
-            for stage in ["train", "val", "test"]:
-                self.classes[stage]["kuc"].append(clazz)
-                self.indices[stage]["kuc"].sort()
-        # unknown unknown classes -> val and test respectively
-        for clazz in val_out_c:
-            idx = self.class2idx[clazz]
-            self.indices["val"]["uuc"].extend(idx)
-            self.indices["val"]["kuc"].sort()
-            self.classes["val"]["uuc"].append(clazz)
-        for clazz in test_out_c:
-            idx = self.class2idx[clazz]
-            self.indices["test"]["uuc"].extend(idx)
-            self.indices["test"]["kuc"].sort()
-            self.classes["test"]["uuc"].append(clazz)
+        pass
 
     @staticmethod
     def get_targets(dataset):
         """
         For some datasets, this might be an expensive operation
         """
-        if hasattr(dataset, "targets"):
-            return dataset.targets
-
-        # this might be slow
-        return [target for _, target in dataset]
+        pass

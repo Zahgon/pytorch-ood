@@ -37,4 +37,4 @@ class CrossEntropyLoss(nn.Module):
         :param logits: logits
         :param targets: labels
         """
-        return cross_entropy(logits, targets, reduction=self.reduction)
+        pass

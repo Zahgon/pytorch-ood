@@ -79,12 +79,7 @@ class VOSRegLoss(nn.Module):
         :param logits: logits
         :param y: labels
         """
-
-        regularization = self._regularization(logits, y)
-        loss = self.nll(logits, y, reduction=self.reduction)
-        return apply_reduction(loss, self.reduction) + apply_reduction(
-            self.alpha * regularization, self.reduction
-        )
+        pass
 
     def _regularization(self, logits, y):
         """
@@ -92,17 +87,7 @@ class VOSRegLoss(nn.Module):
         :param logits: logits
         :param y: labels
         """
-        # Permutation depends on shape of logits
-
-        if len(logits.shape) == 4:
-            logits_form = logits.permute(0, 2, 3, 1)
-        else:
-            logits_form = logits
-
-        energy_x_in = self._energy(logits_form[is_known(y)])
-        energy_v_out = self._energy(logits_form[is_unknown(y)])
-
-        return self._calculate_reg_loss(energy_x_in, energy_v_out)
+        pass
 
     def _calculate_reg_loss(self, energy_score_for_fg, energy_score_for_bg):
         """
@@ -111,18 +96,7 @@ class VOSRegLoss(nn.Module):
         :param features: features of in-of-distribution samples
         :param ood_samples: out-of-distribution samples
         """
-        input_for_lr = torch.cat((energy_score_for_fg, energy_score_for_bg), -1)
-        labels_for_lr = torch.cat(
-            (
-                torch.ones(len(energy_score_for_fg)).to(self.device),
-                torch.zeros(len(energy_score_for_bg)).to(self.device),
-            ),
-            -1,
-        )
-
-        output1 = self.logistic_regression(input_for_lr.view(-1, 1))
-        lr_reg_loss = self.nll(output1, labels_for_lr.long())
-        return lr_reg_loss
+        pass
 
     def _energy(self, logits, dim=1, keepdim=False):
         """
@@ -132,20 +106,7 @@ class VOSRegLoss(nn.Module):
         :param keepdim: keep dimension
 
         """
-        m, _ = torch.max(logits, dim=dim, keepdim=True)
-        value0 = logits - m
-        if keepdim is False:
-            m = m.squeeze(dim)
-        return -(
-            m
-            + torch.log(
-                torch.sum(
-                    F.relu(self.weights_energy.weight) * torch.exp(value0),
-                    dim=dim,
-                    keepdim=keepdim,
-                )
-            )
-        )
+        pass
 
 
 class VirtualOutlierSynthesizingRegLoss(VOSRegLoss):
@@ -219,16 +180,7 @@ class VirtualOutlierSynthesizingRegLoss(VOSRegLoss):
         :param features: features
         :param y: labels
         """
-        # check for outlier targets (negative values)
-        if torch.any(y < 0):
-            raise ValueError(
-                "Outlier targets in VirtualOutlierSynthesizingRegLoss. This loss function only supports inlier targets."
-            )
-        regularization = self._regularization(logits, features, y)
-        loss = self.nll(logits, y, reduction=self.reduction)
-        return apply_reduction(loss, self.reduction) + apply_reduction(
-            self.alpha * regularization, self.reduction
-        )
+        pass
 
     def _regularization(self, prediction, features, target):
         """
@@ -236,10 +188,7 @@ class VirtualOutlierSynthesizingRegLoss(VOSRegLoss):
         :param features: features
         :param target: labels
         """
-        if len(target.shape) == 3:
-            return self._regularization_segmentation(prediction, features, target)
-        else:
-            return self._regularization_classification(prediction, features, target)
+        pass
 
     def _regularization_classification(self, prediction, features, target):
         """
@@ -247,74 +196,7 @@ class VirtualOutlierSynthesizingRegLoss(VOSRegLoss):
         :param features: features
         :param target: labels
         """
-        # energy regularization.
-        sum_temp = 0
-        for index in range(self.num_classes):
-            sum_temp += self.number_dict[index]
-        lr_reg_loss = torch.zeros(1).to(self.device)[0]
-        # case not enough samples are collected --> fill data_dict
-        if sum_temp != self.num_classes * self.sample_number:
-            target_numpy = target.cpu().data.numpy()
-            for index in range(len(target)):
-                dict_key = target_numpy[index]  # get class id
-                if self.number_dict[dict_key] < self.sample_number:
-                    self.data_dict[dict_key][self.number_dict[dict_key]] = features[index].detach()
-                    self.number_dict[dict_key] += 1
-        # case enough samples collected
-        else:
-            # update queue with new data
-            target_numpy = target.cpu().data.numpy()
-            for index in range(len(target)):
-                # get class id
-                dict_key = target_numpy[index]
-                # update queue
-                self.data_dict[dict_key] = torch.cat(
-                    (
-                        self.data_dict[dict_key][1:],
-                        features[index].detach().view(1, -1),
-                    ),
-                    0,
-                )
-            # the covariance finder needs the data to be centered.
-            for index in range(self.num_classes):
-                if index == 0:
-                    X = self.data_dict[index] - self.data_dict[index].mean(0)
-                    mean_embed_id = self.data_dict[index].mean(0).view(1, -1)
-                else:
-                    X = torch.cat((X, self.data_dict[index] - self.data_dict[index].mean(0)), 0)
-                    mean_embed_id = torch.cat(
-                        (mean_embed_id, self.data_dict[index].mean(0).view(1, -1)), 0
-                    )
-
-            # add the variance.
-            temp_precision = torch.mm(X.t(), X) / len(X)
-            temp_precision += 0.0001 * self.eye_matrix
-
-            # create distributions for each class
-            for index in range(self.num_classes):
-                new_dis = torch.distributions.multivariate_normal.MultivariateNormal(
-                    mean_embed_id[index], covariance_matrix=temp_precision
-                )
-                negative_samples = new_dis.rsample((self.sample_from,))
-                prob_density = new_dis.log_prob(negative_samples)
-                # breakpoint()
-                # index_prob = (prob_density < - self.threshold).nonzero().view(-1)
-                # keep the data in the low density area.
-                cur_samples, index_prob = torch.topk(-prob_density, self.select)
-                if index == 0:
-                    ood_samples = negative_samples[index_prob]
-                else:
-                    ood_samples = torch.cat((ood_samples, negative_samples[index_prob]), 0)
-            if len(ood_samples) != 0:
-                # add some gaussian noise
-                energy_score_for_fg = self._energy(prediction, 1)
-                predictions_ood = self.fc(ood_samples)
-
-                energy_score_for_bg = self._energy(predictions_ood, 1)
-
-                lr_reg_loss = self._calculate_reg_loss(energy_score_for_fg, energy_score_for_bg)
-
-        return lr_reg_loss
+        pass
 
     def _regularization_segmentation(self, prediction, features, target):
         """

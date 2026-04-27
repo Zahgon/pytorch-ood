@@ -69,7 +69,7 @@ class WeightedEBO(LogitsDetector):
         """
         :param logits: logits given by your model
         """
-        return self.score(logits, self.weights)
+        pass
 
     @staticmethod
     def score(logits: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
@@ -77,27 +77,4 @@ class WeightedEBO(LogitsDetector):
         :param logits: logits of input
         :param weights: weights as torch.nn.module
         """
-        weights = weights.to(logits.device).relu()
-
-        # Classification
-        if len(logits.shape) == 2:
-            energy = torch.log(torch.sum((weights * torch.exp(logits)), dim=1, keepdim=False))
-
-            return -energy
-        # Segmentation
-        elif len(logits.shape) == 4:
-            # Permutation depends on shape of logits
-
-            logits = logits.permute(0, 2, 3, 1)
-
-            energy = torch.log(
-                torch.sum(
-                    (weights * torch.exp(logits)),
-                    dim=3,
-                    keepdim=False,
-                )
-            )
-
-            return -energy
-        else:
-            raise ValueError(f"Unsupported input shape: {logits.shape}")
+        pass

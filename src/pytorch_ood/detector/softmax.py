@@ -63,7 +63,7 @@ class MaxSoftmax(LogitsDetector):
         """
         :param logits: logits given by the model
         """
-        return MaxSoftmax.score(logits, self.t)
+        pass
 
     @staticmethod
     def score(logits: Tensor, t: Optional[float] = 1.0) -> Tensor:
@@ -71,4 +71,4 @@ class MaxSoftmax(LogitsDetector):
         :param logits: logits for samples
         :param t: temperature value
         """
-        return -logits.div(t).softmax(dim=1).max(dim=1).values
+        pass

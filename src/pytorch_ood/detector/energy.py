@@ -56,7 +56,7 @@ class EnergyBased(LogitsDetector):
         """
         :param logits: logits given by the model
         """
-        return EnergyBased.score(logits, t=self.t)
+        pass
 
     @staticmethod
     def score(logits: Tensor, t: Optional[float] = 1.0) -> Tensor:
@@ -64,4 +64,4 @@ class EnergyBased(LogitsDetector):
         :param logits: logits of input
         :param t: temperature value
         """
-        return -t * logsumexp(logits / t, dim=1)
+        pass

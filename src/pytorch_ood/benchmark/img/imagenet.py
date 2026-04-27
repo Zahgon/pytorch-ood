@@ -79,16 +79,13 @@ class ImageNet_OpenOOD(Benchmark):
     @property
     def train_in(self):
         # lazy loading only if needed
-        if not self._train_in:
-            self._train_in = ImageNet(self.image_net_root, split="train", transform=self.transform)
-
-        return self._train_in
+        pass
 
     def train_set(self) -> Dataset:
         """
         Training dataset
         """
-        return self.train_in
+        pass
 
     def test_sets(self, known=True, unknown=True) -> List[Dataset]:
         """
@@ -98,14 +95,4 @@ class ImageNet_OpenOOD(Benchmark):
         :param known: include ID
         :param unknown: include OOD
         """
-
-        if known and unknown:
-            return [self.test_in + other for other in self.test_oods]
-
-        if known and not unknown:
-            return [self.train_in]
-
-        if not known and unknown:
-            return self.test_oods
-
-        raise ValueError()
+        pass

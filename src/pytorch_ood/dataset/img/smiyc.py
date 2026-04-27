@@ -95,37 +95,7 @@ class SegmentMeIfYouCan(ImageDatasetBase):
 
         :param root: root directory for the search
         """
-        current_files = [entry for entry in os.listdir(join(root, "labels_masks"))]
-
-        all_images = []
-        all_masks = []
-        if subset == "RoadAnomaly21":
-            for path in current_files:
-                if path.endswith(".png") and "color" not in path:
-                    all_images.append(join(root, "images", path.split("_")[0] + ".jpg"))
-                    all_masks.append(join(root, "labels_masks", path))
-        if subset == "RoadObstacle21":
-            for path in current_files:
-                if path.endswith(".png") and "color" not in path:
-                    all_images.append(
-                        join(
-                            root,
-                            "images",
-                            path.split("_")[0] + "_" + path.split("_")[1] + ".webp",
-                        )
-                    )
-                    all_masks.append(join(root, "labels_masks", path))
-        assert len(all_images) == len(all_masks)
-        if len(all_images) == 0:
-            log.error("No images found in the directory")
-        if len(all_masks) == 0:
-            log.error("No masks found in the directory")
-        if len(all_images) != len(all_masks):
-            raise Exception(
-                f"Number of images and masks do not match: num_img:{len(all_images)}, num_masks:{len(all_masks)}"
-            )
-
-        return all_images, all_masks
+        pass
 
     def __getitem__(self, index: int) -> Tuple[Any, Any]:
         """

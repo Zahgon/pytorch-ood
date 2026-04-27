@@ -74,7 +74,7 @@ class NNGuide(Detector):
 
     def _logits(self, features: Tensor) -> Tensor:
         """Compute logits from features using the stored classification head."""
-        return features @ self.w.T + self.b
+        pass
 
     def fit(self: Self, data_loader: DataLoader, device=None) -> Self:
         """
@@ -83,19 +83,7 @@ class NNGuide(Detector):
         :param data_loader: data loader with ID training data
         :param device: device for feature extraction. If ``None``, inferred from model.
         """
-        if device is None:
-            if isinstance(self.model, torch.nn.Module):
-                device = next(self.model.parameters()).device
-            else:
-                device = "cpu"
-            log.warning(f"No device given. Will use '{device}'.")
-
-        if isinstance(self.model, torch.nn.Module):
-            log.debug(f"Moving model to {device}")
-            self.model.to(device)
-
-        z, y = extract_features(model=self.model, data_loader=data_loader, device=device)
-        return self.fit_features(z, y)
+        pass
 
     def fit_features(self: Self, z: Tensor, labels: Tensor) -> Self:
         """
@@ -104,30 +92,13 @@ class NNGuide(Detector):
         :param z: features, shape ``(n, feature_dim)``
         :param labels: corresponding labels
         """
-        known = is_known(labels)
-
-        if not known.any():
-            raise ValueError("No ID samples")
-
-        z = z[known].cpu().float()
-        logits = self._logits(z)
-        energy = torch.logsumexp(logits, dim=1)
-        self._scaled_features = z * energy[:, None]
-
-        return self
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
         :param x: model inputs
         """
-        if self.model is None:
-            raise ModelNotSetException()
-        if self._scaled_features is None:
-            raise RequiresFittingException()
-
-        with torch.no_grad():
-            z = self.model(x)
-        return self.predict_features(z)
+        pass
 
     def predict_features(self, z: Tensor) -> Tensor:
         """
@@ -135,20 +106,4 @@ class NNGuide(Detector):
 
         :param z: features, shape ``(batch, feature_dim)``
         """
-        if self._scaled_features is None:
-            raise RequiresFittingException()
-
-        z = z.detach().cpu().float()
-        logits = self._logits(z)
-        energy = torch.logsumexp(logits, dim=1)
-
-        # inner product between test features and energy-scaled training features
-        # shape: (batch, n_train)
-        sim = z @ self._scaled_features.T
-
-        # mean inner product over k nearest neighbors (largest inner products)
-        topk_sim, _ = sim.topk(self.k, dim=1)
-        guidance = topk_sim.mean(dim=1)
-
-        # higher guidance * energy = more in-distribution, so negate for outlier score
-        return -(guidance * energy)
+        pass

@@ -60,13 +60,10 @@ class TemperatureScaling(MaxSoftmax):
         self._is_fitted = False
 
     def predict(self, x: Tensor) -> Tensor:
-        return super().predict(x)
+        pass
 
     def predict_logits(self, logits: Tensor) -> Tensor:
-        if not self._is_fitted:
-            raise RequiresFittingException()
-
-        return super().predict_logits(logits)
+        pass
 
     def fit_logits(self: Self, logits: Tensor, labels: Tensor) -> Self:
         """
@@ -75,37 +72,4 @@ class TemperatureScaling(MaxSoftmax):
         :param logits: logits
         :param labels: labels for logits
         """
-        known = is_known(labels)
-
-        if not known.any():
-            raise ValueError("No ID samples")
-
-        optimizer = LBFGS([self.t], lr=0.01, max_iter=50)
-
-        device = self.t.device
-
-        logits = logits[known].to(device)
-        labels = labels[known].to(device)
-
-        with torch.no_grad():
-            loss = nll_loss(log_softmax(logits / self.t, dim=1), labels).item()
-
-        log.info(f"Initial T/NLL: {self.t.item():.3f}/{loss:.3f}")
-
-        def closure():
-            optimizer.zero_grad()
-            loss = nll_loss(log_softmax(logits / self.t, dim=1), labels)
-            loss.backward()
-            return loss
-
-        optimizer.step(closure)
-
-        with torch.no_grad():
-            loss = nll_loss(log_softmax(logits / self.t, dim=1), labels).item()
-
-        log.info(f"Optimal temperature: {self.t.item()}")
-        log.info(f"NLL after scaling: {loss:.2f}'")
-
-        self._is_fitted = True
-
-        return self
+        pass

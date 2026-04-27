@@ -75,7 +75,7 @@ class MCHADLoss(nn.Module):
         """
         Class centers :math:`\\mu_y`
         """
-        return self.center_loss.centers
+        pass
 
     def distance(self, z: torch.Tensor) -> torch.Tensor:
         """
@@ -84,7 +84,7 @@ class MCHADLoss(nn.Module):
         :param z: embeddings of shape :math:`B \\times D`.
         :returns: distance matrix of shape :math:`B \\times C`.
         """
-        return self.centers(z)
+        pass
 
     def forward(self, distmat: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         """
@@ -92,18 +92,7 @@ class MCHADLoss(nn.Module):
         :param y: labels
         :returns: loss values
         """
-        loss_center = self.center_loss(distmat, y)
-        # cross-entropy with integrated softmax becomes softmin with e^-x
-        loss_nll = self.nll_loss(-distmat, y)
-        loss_out = self.regu_loss(distmat, y)
-
-        loss = (
-            self.weight_center * loss_center
-            + self.weight_nll * loss_nll
-            + self.weight_oe * loss_out
-        )
-
-        return loss
+        pass
 
 
 class CenterRegularizationLoss(nn.Module):
@@ -126,12 +115,4 @@ class CenterRegularizationLoss(nn.Module):
         :param distmat: distance matrix of samples
         :param target: target label of samples
         """
-        unknown = is_unknown(target)
-
-        if unknown.any():
-            d = (self.margin.pow(2) - distmat[unknown].pow(2)).relu().sum(dim=1)
-
-        else:
-            d = torch.tensor(0.0, device=distmat.device)
-
-        return apply_reduction(d, reduction=self.reduction)
+        pass

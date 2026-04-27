@@ -32,17 +32,10 @@ class LibNotMR(object):
         self.scale = None
 
     def fit_high(self, inputs: np.ndarray) -> None:
-        tailtofit = sorted(inputs)[-self.tailsize :]
-        self.min_val = np.min(tailtofit)
-        new_inputs = [i + self.translation - self.min_val for i in tailtofit]
-        params = exponweib.fit(new_inputs, floc=0, f0=1)
-        self.c = params[1]
-        self.scale = params[3]
+        pass
 
     def w_score(self, inputs: np.ndarray) -> np.ndarray:
-        new_inputs = inputs + self.translation - self.min_val
-        new_score = exponweib.cdf(new_inputs, a=self.a, c=self.c, loc=self.loc, scale=self.scale)
-        return new_score
+        pass
 
     def __str__(self):
         return "Weib: C=%.2f scale=%.2f min_val=%.2f" % (

@@ -104,43 +104,13 @@ class Reuters52(Dataset):
         self._targets = np.array(self._targets)
 
     def _download(self):
-        if self._check_integrity():
-            log.info("Files already downloaded and verified")
-            return
-
-        if self.is_train:
-            filename = self.train_filename
-            md5 = self.train_md5
-            url = self.train_url
-        else:
-            filename = self.test_filename
-            md5 = self.test_md5
-            url = self.test_url
-        download_url(url, self.root, filename, md5)
+        pass
 
     def _load_data(self) -> Tuple:
-        if self.is_train:
-            filename = self.train_filename
-        else:
-            filename = self.test_filename
-        filename = os.path.join(self.root, filename)
-        x, targets = [], []
-        with open(filename, "r") as f:
-            for line in f:
-                words = line.split()
-                text = " ".join(word for word in words[2:] if word not in stop_words)
-                x.append(text)
-                targets.append(".".join(words[0:2]))
-        return targets, x
+        pass
 
     def _check_integrity(self):
-        try:
-            self._load_data()
-        except Exception as e:
-            # log.exception(e)
-            return False
-
-        return True
+        pass
 
     def __getitem__(self, index):
         x = self._data[index]
@@ -181,16 +151,4 @@ class Reuters8(Reuters52):
         self._targets, self._data = self._load_data()
 
     def _load_data(self) -> Tuple:
-        if self.is_train:
-            filename = self.train_filename
-        else:
-            filename = self.test_filename
-        filename = os.path.join(self.root, filename)
-        x, targets = [], []
-        with open(filename, "r") as f:
-            for line in f:
-                line = re.sub(r"\W+", " ", line).strip()
-                x.append(line[1:])
-                x[-1] = " ".join(word for word in x[-1].split() if word not in stop_words)
-                targets.append(line[0])
-        return np.array(targets, dtype=int), x
+        pass

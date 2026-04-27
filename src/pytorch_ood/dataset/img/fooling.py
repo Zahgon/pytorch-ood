@@ -40,10 +40,4 @@ class FoolingImages(ImageDatasetBase):
         super(FoolingImages, self).__init__(root, transform, target_transform, download)
 
     def _load_files(self):
-        self.basedir = os.path.join(self.root, self.base_folder)
-        files = []
-        for d in self.dirs:
-            p = join(self.basedir, d, "map_gen_5000")
-            files += [join(p, f) for f in os.listdir(p) if f.endswith(".png")]
-
-        return files
+        pass

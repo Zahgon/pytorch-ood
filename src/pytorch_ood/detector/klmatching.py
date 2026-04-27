@@ -60,23 +60,13 @@ class KLMatching(LogitsDetector):
         :param logits: logits
         :param labels: class labels
         """
-        device = self.device or logits.device
-
-        probabilities = logits.softmax(dim=1)
-
-        for label in labels.unique():
-            log.debug(f"Fitting class {label}")
-            d_k = probabilities[labels == label].to(device).mean(dim=0)
-            self.dists[str(label.item())] = Parameter(d_k)
-
-        return self
+        pass
 
     def predict_logits(self, logits: Tensor) -> Tensor:
         """
         :param logits: logits predicted by the model
         """
-        p = logits.softmax(dim=1)
-        return self._score_probabilities(p)
+        pass
 
     def _score_probabilities(self, p: Tensor) -> Tensor:
         """
@@ -84,21 +74,7 @@ class KLMatching(LogitsDetector):
 
         :param p: probabilities predicted by the model
         """
-        device = p.device
-        predictions = p.argmax(dim=1)
-        scores = torch.empty(size=(p.shape[0],), device=device)
-
-        for label in predictions.unique():
-            if str(label.item()) not in self.dists:
-                raise ValueError(f"Label {label.item()} not fitted.")
-
-            dist = self.dists[str(label.item())]
-            class_p = p[predictions == label]
-            class_d = dist.unsqueeze(0).repeat(class_p.shape[0], 1)
-            d_kl = (class_p * (class_p / class_d).log()).sum(dim=1)
-            scores[predictions == label] = d_kl
-
-        return scores
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
@@ -107,16 +83,4 @@ class KLMatching(LogitsDetector):
         :param x: input tensor, will be passed through model
         :return: Outlier scores
         """
-        if len(self.dists) == 0:
-            raise RequiresFittingException("KL-Matching has to be fitted on validation data.")
-
-        if self.model is None:
-            raise ModelNotSetException
-
-        # we move the dict with the typical posteriors to the same device as the input
-        # this might be not desirable in some cases, but avoids errors
-        device = x.device
-        self.dists.to(device)
-
-        logits = self.model(x)
-        return self.predict_logits(logits)
+        pass

@@ -39,21 +39,10 @@ class OpenOOD(ImageDatasetBase):
         )
 
     def download(self) -> None:
-        if self._check_integrity():
-            log.debug("Files already downloaded and verified")
-            return
-
-        try:
-            import gdown
-
-            gdown.download(id=self.gdrive_id, output=self.archive_file)
-        except ImportError:
-            raise RuntimeError("You have to install 'gdown' to download this dataset")
-
-        extract_archive(from_path=self.archive_file, to_path=join(self.root, self.target_dir))
+        pass
 
     def _check_integrity(self) -> bool:
-        return exists(self.archive_file)
+        pass
 
 
 class iNaturalist(OpenOOD):
@@ -275,27 +264,7 @@ class ImageNetES(OpenOOD):
 
     def load_and_check_images(self):
 
-        p = _get_resource_file(self.data_file)
-        # read json file
-        with open(p, "r") as file:
-            data = json.load(file)
-
-        # iterate over the dictionary and check if the images exist
-        images = []
-        labels = []
-        basedir = join(self.root, self.base_folder)
-        for folder1 in os.listdir(basedir):
-            # skip folder "sampled_tin_no_resize2"
-            if folder1 == "sampled_tin_no_resize2":
-                continue
-            for folder2 in os.listdir(join(basedir, folder1)):
-                for folder3 in os.listdir(join(basedir, folder1, folder2)):
-                    for class_tag in os.listdir(join(basedir, folder1, folder2, folder3)):
-                        for img in os.listdir(join(basedir, folder1, folder2, folder3, class_tag)):
-                            images.append(join(basedir, folder1, folder2, folder3, class_tag, img))
-                            labels.append(data[class_tag])
-
-        return images, labels
+        pass
 
     def __len__(self):
         return len(self.files)

@@ -112,45 +112,13 @@ class MVTechAD(ImageDatasetBase):
         Returns two lists with filenames to images and corresponding segmentation masks.
         For instances without anomalies, the segmentation mask file will be None.
         """
-        ls = []
-        fs = []
-
-        defect_dirs = os.listdir(join(subset_dir, self.split))
-        for defect_dir in defect_dirs:
-            files = glb(join(subset_dir, self.split, defect_dir, "*.png"))
-            files.sort()  # sort, since glob does not guarantee ordering
-
-            if defect_dir == "good":
-                labels = [None] * len(files)
-            else:
-                labels = glb(join(subset_dir, "ground_truth", defect_dir, "*_mask.png"))
-                labels.sort()
-
-            ls += labels
-            fs += files
-
-        return fs, ls
+        pass
 
     def _get_all_files(self, root):
-        files = list()
-        labels = list()
-        # Iterate over all the the subsets
-        for subset in self.subsets:
-            # Create full path
-            subset_dir = join(root, subset)
-            if os.path.isdir(subset_dir):
-                # Iterate over the folders in subset
-                img_paths, mask_paths = self._get_subset_files(subset_dir)
-                files += img_paths
-                labels += mask_paths
-
-        return files, labels
+        pass
 
     def load(self):
-        if self.subset:
-            self.files, self.labels = self._get_subset_files(join(self.root, self.subset))
-        else:
-            self.files, self.labels = self._get_all_files(self.root)
+        pass
 
     def __getitem__(self, index: int) -> Tuple[Any, Any]:
         """

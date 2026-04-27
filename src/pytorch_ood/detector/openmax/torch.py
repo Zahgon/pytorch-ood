@@ -58,25 +58,16 @@ class OpenMax(LogitsDetector):
         :param y: class labels
         :return:
         """
-        logits, y = logits.cpu().numpy(), y.cpu().numpy()
-        self._openmax.fit(logits, y)
-        return self
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
         :param x: input, will be passed through the model to get logits
         """
-        if self.model is None:
-            raise ModelNotSetException
-
-        with torch.no_grad():
-            logits = self.model(x)
-
-        return self.predict_logits(logits)
+        pass
 
     def predict_logits(self, logits: Tensor) -> Tensor:
         """
         :param logits: logits given by model
         """
-        logits = logits.cpu().numpy()
-        return torch.tensor(self._openmax.predict(logits)[:, 0])
+        pass

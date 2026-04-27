@@ -48,9 +48,7 @@ class TinyImages(Dataset):
         data_file = open(self.datafile, "rb")
 
         def load_image(idx):
-            data_file.seek(idx * 3072)
-            data = data_file.read(3072)
-            return np.fromstring(data, dtype="uint8").reshape(32, 32, 3, order="F")
+            pass
 
         self.load_image = load_image
         self.offset = 0  # offset index

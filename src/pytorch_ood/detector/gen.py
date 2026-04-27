@@ -64,7 +64,7 @@ class GEN(LogitsDetector):
         """
         :param logits: logits given by the model
         """
-        return self.score(logits, gamma=self.gamma)
+        pass
 
     @staticmethod
     def score(logits: Tensor, gamma: float = 0.1) -> Tensor:
@@ -72,5 +72,4 @@ class GEN(LogitsDetector):
         :param logits: logits of input
         :param gamma: power-transform exponent :math:`\\gamma`
         """
-        p = logits.softmax(dim=1).clamp(1e-7, 1 - 1e-7)
-        return (p.pow(gamma) * (1 - p).pow(gamma)).sum(dim=1)
+        pass

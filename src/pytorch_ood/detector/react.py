@@ -74,16 +74,10 @@ class ReAct(FeatureMapsDetector):
         """
         :param x: input, will be passed through network
         """
-        x = self.backbone(x)
-        return self.predict_feature_maps(x)
+        pass
 
     def predict_feature_maps(self, x: Tensor) -> Tensor:
         """
         :raises: NotImplementedError
         """
-        if self.head is None:
-            raise ModelNotSetException
-
-        x = x.clip(max=self.threshold)
-        x = self.head(x)
-        return self.detector(x)
+        pass

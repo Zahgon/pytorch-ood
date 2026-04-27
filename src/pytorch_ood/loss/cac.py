@@ -57,12 +57,11 @@ class CACLoss(nn.Module):
         """
         The class centers :math:`\\mu_y`.
         """
-        return self._centers
+        pass
 
     def _init_centers(self) -> None:
         """Init anchors as unit vectors, scale by magnitude"""
-        nn.init.eye_(self.centers.params)
-        self.centers.params.data *= self.magnitude
+        pass
 
     def forward(self, distances: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
         """
@@ -72,35 +71,7 @@ class CACLoss(nn.Module):
         :param distances:  matrix of distances of each point to each center with shape :math:`B \\times C`.
         :param target: labels for samples
         """
-        assert distances.shape[1] == self.n_classes
-
-        known = is_known(target)
-        if known.any():
-            target_known = target[known]
-            d_known = distances[known]
-
-            d_true = torch.gather(input=d_known, dim=1, index=target_known.view(-1, 1)).view(-1)
-            anchor_loss = d_true.mean()
-
-            non_target = torch.arange(
-                0, self.n_classes - 1, dtype=torch.long, device=distances.device
-            ).expand(d_known.shape[0], self.n_classes - 1)
-
-            # required in newer versions of torch, before advances indexing
-            non_target = non_target.clone()
-
-            is_last_class = target_known == self.n_classes
-            non_target[is_last_class, target_known[is_last_class]] = self.n_classes - 1
-
-            d_other = torch.gather(d_known, dim=1, index=non_target)
-            # for numerical stability, we clamp the distance values
-            tuplet_loss = (-d_other + d_true.unsqueeze(1)).clamp(max=50).exp()
-            tuplet_loss = torch.log(1 + tuplet_loss.sum(dim=1)).mean()
-        else:
-            anchor_loss = torch.tensor(0.0, device=distances.device)
-            tuplet_loss = torch.tensor(0.0, device=distances.device)
-
-        return self.alpha * anchor_loss + tuplet_loss
+        pass
 
     def distance(self, x: torch.Tensor) -> torch.Tensor:
         """
@@ -108,7 +79,7 @@ class CACLoss(nn.Module):
         :param x: input points
         :return: matrix with squared distances from each point to each center with shape :math:`B \\times C`.
         """
-        return self.centers(x)
+        pass
 
     @staticmethod
     def score(distance: torch.Tensor) -> torch.Tensor:
@@ -118,5 +89,4 @@ class CACLoss(nn.Module):
         :param distance: distance of instances to class centers
         :return: outlier scores
         """
-        scores = distance * (1 - F.softmin(distance, dim=1))
-        return -scores.max(dim=1).values
+        pass

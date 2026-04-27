@@ -89,26 +89,13 @@ class VRA(FeatureMapsDetector):
         """
         :param x: input, will be passed through the network
         """
-        if self.backbone is None:
-            raise ModelNotSetException()
-        if self._lower_threshold is None:
-            raise RequiresFittingException()
-
-        z = self.backbone(x)
-        return self.predict_feature_maps(z)
+        pass
 
     def predict_feature_maps(self, x: Tensor) -> Tensor:
         """
         :param x: features from the backbone
         """
-        if self.head is None:
-            raise ModelNotSetException()
-        if self._lower_threshold is None:
-            raise RequiresFittingException()
-
-        x = self._clip(x)
-        x = self.head(x)
-        return self.detector(x)
+        pass
 
     def fit_feature_maps(self: Self, z: Tensor, y: Tensor) -> Self:
         """
@@ -118,27 +105,7 @@ class VRA(FeatureMapsDetector):
         :param z: features
         :param y: labels
         """
-        known = is_known(y)
-
-        if not known.any():
-            raise ValueError("No ID data")
-
-        z = z[known].detach().cpu().numpy()
-
-        self._lower_threshold = torch.from_numpy(
-            np.percentile(z, self.lower_percentile, axis=0).astype(np.float32)
-        )
-        self._upper_threshold = torch.from_numpy(
-            np.percentile(z, self.upper_percentile, axis=0).astype(np.float32)
-        )
-
-        log.info(
-            f"Lower threshold range: [{self._lower_threshold.min():.2f}, {self._lower_threshold.max():.2f}]"
-        )
-        log.info(
-            f"Upper threshold range: [{self._upper_threshold.min():.2f}, {self._upper_threshold.max():.2f}]"
-        )
-        return self
+        pass
 
     def fit(self: Self, data_loader: DataLoader) -> Self:
         """
@@ -146,20 +113,7 @@ class VRA(FeatureMapsDetector):
 
         :param data_loader: data loader to extract features from
         """
-        if self.backbone is None:
-            raise ModelNotSetException()
-
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        z, y = extract_features(data_loader, self.backbone, device=device)
-        self.fit_feature_maps(z, y)
-        return self
+        pass
 
     def _clip(self, z: Tensor) -> Tensor:
-        lower = self._lower_threshold.to(z.device)
-        upper = self._upper_threshold.to(z.device)
-        return z.clip(min=lower, max=upper)
+        pass

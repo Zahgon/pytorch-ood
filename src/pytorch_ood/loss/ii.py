@@ -18,11 +18,7 @@ def _get_center_distances(mu: torch.Tensor, eps: float = 1e24) -> torch.Tensor:
     :param eps: very large values to for diagonal entries
     :return: distance matrix
     """
-    dists = pairwise_distances(mu)
-    # set diagonal elements to "high" value (this value will limit the inter separation, so cluster
-    # do not drift apart infinitely)
-    dists[torch.eye(len(mu), dtype=torch.bool)] = eps
-    return dists
+    pass
 
 
 class IILoss(nn.Module):
@@ -57,7 +53,7 @@ class IILoss(nn.Module):
         """
         :return: current class center estimates
         """
-        return self.running_centers
+        pass
 
     def _calculate_spreads(
         self, mu: torch.Tensor, x: torch.Tensor, targets: torch.Tensor
@@ -70,18 +66,14 @@ class IILoss(nn.Module):
         :param targets: target labels
         :return: sum of squared distance to centers
         """
-        spreads = torch.zeros((self.num_classes,), device=x.device)
-        for clazz in targets.unique(sorted=False):
-            class_x = x[targets == clazz]  # all instances of this class
-            spreads[clazz] = torch.norm(class_x - mu[clazz], p=2).pow(2).sum()
-        return spreads
+        pass
 
     def distance(self, x: torch.Tensor) -> torch.Tensor:
         """
         :param x: embeddings
         :return: distances matrix with distances to class centers in output space
         """
-        return pairwise_distances(x, self.centers.centers)
+        pass
 
     def predict(self, x: torch.Tensor) -> torch.Tensor:
         """
@@ -90,7 +82,7 @@ class IILoss(nn.Module):
         :param x: embeddings
         :return: class membership probabilities
         """
-        return softmin(self.distance(x), dim=1)
+        pass
 
     def forward(self, x: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
         """
@@ -99,28 +91,4 @@ class IILoss(nn.Module):
         :param x: embeddings of samples
         :param target: label of samples
         """
-        known = is_known(target)
-
-        if known.any():
-            batch_classes = torch.unique(target[known], sorted=False)
-            if self.training:
-                # calculate empirical centers
-                mu = self.running_centers.update(
-                    x[known], target[known]
-                )  # self._calculate_centers(x, target)
-            else:
-                # when testing, use the running empirical class centers
-                mu = self.running_centers.centers
-
-            # calculate sum of class spreads and divide by the number of instances
-            intra_spread = (
-                self._calculate_spreads(mu, x[known], target[known]).sum() / x[known].shape[0]
-            )
-            # calculate distance between all (present) class centers
-            dists = _get_center_distances(mu[batch_classes])
-            # the minimum distance between all class centers is the inter separation
-            inter_separation = -torch.min(dists)
-            # intra_spread should be minimized, inter_separation maximized
-            return intra_spread + self.alpha * inter_separation
-        else:
-            return torch.zeros(size=(1,))
+        pass

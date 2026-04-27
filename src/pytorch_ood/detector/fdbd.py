@@ -70,14 +70,7 @@ class fDBD(FeaturesDetector):
         Precompute the pairwise weight-difference norms matrix.
         ``denom_matrix[p, c] = ||w_p - w_c||_2``, with diagonal set to 1 to avoid division by zero.
         """
-        w = self.head.weight.data  # (num_classes, feature_dim)
-        n_classes = w.shape[0]
-        # w[i] - w[j] for all pairs via broadcasting
-        diff = w.unsqueeze(1) - w.unsqueeze(0)  # (C, C, D)
-        denom = diff.norm(dim=2)  # (C, C)
-        # avoid division by zero on diagonal
-        denom[torch.arange(n_classes), torch.arange(n_classes)] = 1.0
-        self._denom_matrix = denom
+        pass
 
     def fit(self: Self, data_loader: DataLoader) -> Self:
         """
@@ -85,17 +78,7 @@ class fDBD(FeaturesDetector):
 
         :param data_loader: data loader with training data
         """
-        if self.encoder is None:
-            raise ModelNotSetException()
-
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        z, y = extract_features(data_loader, self.encoder, device)
-        return self.fit_features(z)
+        pass
 
     def fit_features(self: Self, z: Tensor, *args, **kwargs) -> Self:
         """
@@ -103,19 +86,13 @@ class fDBD(FeaturesDetector):
 
         :param z: training features
         """
-        self.train_mean = z.mean(dim=0)
-        self._precompute_denom_matrix()
-        return self
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
         :param x: input tensor, will be passed through the encoder
         """
-        if self.encoder is None:
-            raise ModelNotSetException()
-
-        z = self.encoder(x)
-        return self.predict_features(z)
+        pass
 
     @torch.no_grad()
     def predict_features(self, z: Tensor) -> Tensor:
@@ -125,37 +102,4 @@ class fDBD(FeaturesDetector):
         :param z: penultimate-layer features
         :return: outlier scores (higher = more OOD)
         """
-        if self.train_mean is None:
-            raise RequiresFittingException()
-
-        device = z.device
-        z = z.float()
-        head = self.head.to(device)
-        train_mean = self.train_mean.to(device)
-        denom_matrix = self._denom_matrix.to(device)
-
-        # compute logits
-        logits = head(z)  # (N, C)
-
-        # predicted class and its logit value
-        max_logits, pred_classes = logits.max(dim=1)  # (N,)
-
-        # |logit_pred - logit_c| for all classes c
-        logit_diff = torch.abs(logits - max_logits.unsqueeze(1))  # (N, C)
-
-        # weight-difference norms for each sample's predicted class
-        weight_norms = denom_matrix[pred_classes]  # (N, C)
-
-        # per-boundary distances, summed over all classes (diagonal contributes 0 since logit_diff is 0 there)
-        boundary_sum = (logit_diff / weight_norms).sum(dim=1)  # (N,)
-
-        # normalize by distance to training mean
-        feat_dist = (z - train_mean).norm(dim=1)  # (N,)
-        # guard against zero-norm features
-        feat_dist = feat_dist.clamp(min=1e-8)
-
-        n_classes = logits.shape[1]
-        score = boundary_sum / ((n_classes - 1) * feat_dist)
-
-        # negate: higher original score = more ID, convention is higher = more OOD
-        return -score
+        pass

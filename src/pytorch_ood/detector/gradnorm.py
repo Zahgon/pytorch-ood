@@ -74,14 +74,14 @@ class GradNorm(Detector):
             raise ModelNotSetException("Model must be provided.")
 
         def default_filter(x):
-            return True
+            pass
 
         self.param_filter = param_filter or default_filter
 
         self.model = model
 
     def fit(self, data_loader: DataLoader, **kwargs) -> Self:
-        return self
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
@@ -94,56 +94,12 @@ class GradNorm(Detector):
         :param x: input, will be passed through network
         :return: vector of outlier scores
         """
-        if self.model is None:
-            raise ModelNotSetException()
-
-        device = next(self.model.parameters()).device
-        x = x.to(device)
-
-        if _TORCH_FUNC_AVAILABLE:
-            return self._predict_batched(x)
-        return self._predict_sequential(x)
+        pass
 
     def _predict_batched(self, x: Tensor) -> Tensor:
         """Vectorized per-sample gradients via torch.func (PyTorch ≥ 2.0)."""
-        params = dict(self.model.named_parameters())
-        buffers = dict(self.model.named_buffers())
-        model = self.model
-        param_filter = self.param_filter
-
-        def loss_for_single(params, x_single):
-            logits = _functional_call(model, (params, buffers), (x_single.unsqueeze(0),))
-            y_conf = torch.ones_like(logits)
-            return F.binary_cross_entropy(logits.softmax(dim=1), y_conf, reduction="sum")
-
-        with torch.enable_grad():
-            per_sample_grads = _vmap(_func_grad(loss_for_single), in_dims=(None, 0))(params, x)
-
-        total_norms = x.new_zeros(x.shape[0])
-        for name, g in per_sample_grads.items():
-            if param_filter(name):
-                total_norms = total_norms + (g**2).sum(dim=tuple(range(1, g.ndim)))
-
-        return total_norms
+        pass
 
     def _predict_sequential(self, x: Tensor) -> Tensor:
         """Per-sample gradients via serial backward passes (PyTorch < 2.0 fallback)."""
-        device = x.device
-        scores = []
-
-        for xi in x:
-            with torch.enable_grad():
-                self.model.zero_grad()
-                logits = self.model(xi.unsqueeze(0))
-                y_conf = torch.ones_like(logits, device=device)
-                loss = F.binary_cross_entropy(logits.softmax(dim=1), y_conf, reduction="sum")
-                loss.backward()
-
-                total_norm = torch.tensor(0.0, device=device)
-                for name, p in self.model.named_parameters():
-                    if self.param_filter(name) and p.grad is not None:
-                        total_norm = total_norm + torch.sum(p.grad.detach() ** 2)
-
-                scores.append(total_norm)
-
-        return torch.stack(scores)
+        pass

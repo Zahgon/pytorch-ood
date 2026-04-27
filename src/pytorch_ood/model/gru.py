@@ -39,15 +39,11 @@ class GRUClassifier(nn.Module):
         :param x: batch of tokens
         :returns: features
         """
-        embeds = self.embedding(x)
-        return self.gru(embeds)[1][1]  # select h_n, and select the 2nd layer
+        pass
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
         :param x: batch of tokens
         :returns: logits
         """
-        embeds = self.embedding(x)
-        z = self.gru(embeds)[1][1]  # select h_n, and select the 2nd layer
-        logits = self.fc(z)
-        return logits
+        pass

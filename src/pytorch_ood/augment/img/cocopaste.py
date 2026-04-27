@@ -153,26 +153,7 @@ class InsertCOCO(Callable):
         :param segm: segmentation
         :return: img, segm
         """
-        for elem in range(self.ood_per_image):
-            # insert one OOD object
-            w, h = segm.size
-            rotated_ood_image, x_pos, y_pos = self._random_pos_and_scale(orig_img_dim=[h, w])
-
-            # insert the clip image into the original one
-            img.paste(rotated_ood_image, (x_pos, y_pos), rotated_ood_image)
-            rotated_ood_image_arr = np.asarray(rotated_ood_image)
-            segm_arr = np.asarray(segm, dtype=np.int8)
-
-            for i in range(rotated_ood_image_arr.shape[0]):
-                for j in range(rotated_ood_image_arr.shape[1]):
-                    # if != png pixel is not empty
-                    if not np.array_equal(
-                        rotated_ood_image_arr[i, j],
-                        np.zeros(rotated_ood_image_arr.shape[2]),
-                    ):
-                        segm_arr[i + y_pos, j + x_pos] = self.ood_mask_value
-
-        return img, segm_arr
+        pass
 
     def _random_pos_and_scale(self, orig_img_dim) -> tuple:
         """
@@ -180,32 +161,7 @@ class InsertCOCO(Callable):
         :param orig_img_dim: original image dimensions
         :return: rotated_ood_image, x_pixel, y_pixel
         """
-        clip_image = Image.fromarray(self._load_coco_annotation_dynamic())
-
-        # we rescale since COCO images can be of different size
-        scale_range = [int(20 * self.upscale), int(50 * self.upscale)]
-        rotation = random.randint(0, 359)
-
-        scale = random.randint(scale_range[0], scale_range[1]) / 100
-        # scale the clip image by the desired amount
-        new_width = int(clip_image.size[0] * scale)
-        new_height = int(clip_image.size[1] * scale)
-        # scale the clip image by the desired amount
-        resized_image = clip_image.resize((new_width, new_height))
-        # rotate the clip image by the desired amount
-        rotated_ood_image = resized_image.rotate(rotation)
-
-        # 10 pixel away from the edge
-        pos_range_x = [10, orig_img_dim[1] - new_width - 10]
-        pos_range_y = [10, orig_img_dim[0] - new_height - 10]
-
-        x_pixel = random.randint(pos_range_x[0], pos_range_x[1])
-        y_pixel = random.randint(pos_range_y[0], pos_range_y[1])
-        # random flip
-        if np.random.choice([0, 1]):
-            rotated_ood_image = rotated_ood_image.transpose(Image.FLIP_LEFT_RIGHT)
-
-        return rotated_ood_image, x_pixel, y_pixel
+        pass
 
     # Parts of this function is inspired from
     # https://github.com/robin-chan/meta-ood/blob/master/preparation/prepare_coco_segmentation.py
@@ -215,84 +171,20 @@ class InsertCOCO(Callable):
 
         :return: snipped of the ood object
         """
-
-        img_id = int(self.usable_image_ids[np.random.randint(0, len(self.usable_image_ids))])
-        img = self.tools.loadImgs(img_id)[0]
-        # load annotations from annotation id (based on image id)
-        annotations = self.tools.loadAnns(self.tools.getAnnIds(imgIds=img["id"]))
-        mask = np.ones((img["height"], img["width"]), dtype="uint8") * self.in_class_label
-
-        # get masks
-        for j in range(min(len(annotations), self.annotation_per_coco_image)):
-            mask = np.maximum(
-                self.tools.annToMask(annotations[j], (img["height"], img["width"]))
-                * self.out_class_label,
-                mask,
-            )
-
-        # write mask
-        for j in range(min(len(annotations), self.annotation_per_coco_image)):
-            mask[
-                self.tools.annToMask(annotations[j], (img["height"], img["width"])) == 1
-            ] = self.out_class_label
-
-        annott_segm_arr = np.array(mask)
-
-        # load coco image
-        path = join(self.images_dir, f"{img_id:012d}.jpg")
-        img = Image.open(path)
-
-        annott_img_arr = np.array(img.convert("RGBA"))
-
-        # eliminate all not segmented pixels
-        for i in range(annott_segm_arr.shape[0]):
-            for j in range(annott_segm_arr.shape[1]):
-                if annott_segm_arr[i, j] == 0:
-                    annott_img_arr[i, j] = [0, 0, 0, 0]
-
-        return annott_img_arr
+        pass
 
     def _init_ids(self) -> list:
         """
         Determines all available ids of coco images that do not contain any of the excluded classes
         :return: list of usable image ids
         """
-        exclude_img_ids = []
-        # Iterate overall overlap categories to find all excluded image ids
-        for id in self.tools.getCatIds(catNms=self.exclude_classes):
-            exclude_img_ids.append(self.tools.getImgIds(catIds=id))
-        # Eliminate duplications
-        exclude_img_ids = [item for sublist in exclude_img_ids for item in sublist]
-        exclude_img_ids = set(exclude_img_ids)
-
-        # find all usable images
-        usable_image_ids = []
-        for image in os.listdir(self.images_dir):
-            img_id = image[:-4]
-            if int(img_id) not in exclude_img_ids:
-                img = self.tools.loadImgs(int(img_id))[0]
-                # check size of the image
-                if img["height"] >= self.min_size_of_img and img["width"] >= self.min_size_of_img:
-                    # append image id
-                    usable_image_ids.append(img_id)
-        return usable_image_ids
+        pass
 
     def download(self) -> None:
         """
         Download the coco dataset if not already downloaded
         """
-        # check if train images exist
-        if not os.path.exists(self.images_dir):
-            download_and_extract_archive(
-                self.img_url, self.coco_dir, filename=f"train{str(self.year)}.zip"
-            )
-        # check if annotation file exists
-        if not os.path.exists(self.annotation_dir):
-            download_and_extract_archive(
-                self.annottations_url,
-                self.coco_dir,
-                filename=f"annotations_trainval{str(self.year)}.zip",
-            )
+        pass
 
 
 def _isArrayLike(obj):
@@ -302,7 +194,7 @@ def _isArrayLike(obj):
     :param obj: The object to check.
     :return: True if the object is array-like, False otherwise.
     """
-    return hasattr(obj, "__iter__") and not isinstance(obj, (str, bytes))
+    pass
 
 
 def read_coco_annotations(annotations_file):
@@ -312,9 +204,7 @@ def read_coco_annotations(annotations_file):
     :param annotations_file: Path to the COCO annotations JSON file.
     :return: Parsed COCO data. (dict)
     """
-    with open(annotations_file, "r") as f:
-        coco_data = json.load(f)
-    return coco_data
+    pass
 
 
 def rle_decode(rle, img_shape):
@@ -325,33 +215,7 @@ def rle_decode(rle, img_shape):
     :param img_shape: Tuple (height, width) of the image size.
     :return: Binary mask as a numpy array. (np.ndarray)
     """
-    height, width = img_shape
-    mask = np.zeros(height * width, dtype=np.uint8)
-
-    counts = rle["counts"]
-    size = rle["size"]
-
-    if not size or size[0] != height or size[1] != width:
-        print(
-            f"Warning: RLE size {size} does not match the provided image dimensions {img_shape}."
-        )
-        raise ValueError("RLE size does not match the provided image dimensions.")
-
-    # Convert counts to a flat mask array
-    rle_array = np.array(counts, dtype=np.uint32)
-    positions = np.concatenate(
-        [
-            np.arange(start, start + length)
-            for start, length in zip(np.cumsum(rle_array[:-1]), rle_array[1:])
-        ]
-    )
-    # Ensure positions are integers
-    positions = positions.astype(int)
-    # print(positions)
-    mask[positions] = 1
-    mask = mask.reshape((height, width))
-
-    return mask
+    pass
 
 
 def create_mask_from_segmentation(segmentation, image_size):
@@ -362,35 +226,7 @@ def create_mask_from_segmentation(segmentation, image_size):
     :param image_size: Size of the image as (width, height). (tuple of int)
     :return: Binary mask as a numpy array. (np.ndarray)
     """
-    if isinstance(segmentation, dict):
-        # Handle RLE segmentation
-        if "counts" in segmentation and "size" in segmentation:
-            img_shape = (image_size[1], image_size[0])  # (height, width)
-            mask = rle_decode(segmentation, img_shape)
-            mask = Image.fromarray(mask * 255)  # Convert binary mask to Image format
-        else:
-            raise ValueError("Unexpected RLE format.")
-    else:
-        # Handle polygon segmentation
-        mask = Image.new("L", image_size, 0)
-        draw = ImageDraw.Draw(mask)
-
-        for polygon in segmentation:
-            # Ensure polygon coordinates are in the correct format
-            if isinstance(polygon, list) and all(isinstance(p, (int, float)) for p in polygon):
-                if len(polygon) % 2 != 0:
-                    raise ValueError(
-                        "Polygon coordinates list should have an even number of elements."
-                    )
-                polygon = np.array(polygon).reshape(-1, 2).astype(int)
-                polygon = [tuple(p) for p in polygon]
-                draw.polygon(polygon, outline=1, fill=1)
-            else:
-                raise ValueError("Unexpected format for polygon coordinates.")
-
-        mask = np.array(mask)
-
-    return np.array(mask)
+    pass
 
 
 def generate_masks(coco_data, image_id):
@@ -401,19 +237,7 @@ def generate_masks(coco_data, image_id):
     :param image_id: ID of the image to generate masks for. (int)
     :return: List of binary masks as numpy arrays. (list of np.ndarray)
     """
-    # print(f"Image ID: {image_id}")
-    masks = []
-    annotations = coco_data["annotations"]
-    image_info = next(item for item in coco_data["images"] if item["id"] == image_id)
-    image_size = (image_info["width"], image_info["height"])
-
-    for annotation in annotations:
-        if annotation["image_id"] == image_id:
-            segmentation = annotation["segmentation"]
-            mask = create_mask_from_segmentation(segmentation, image_size)
-            masks.append(mask)
-
-    return masks
+    pass
 
 
 class COCO(object):
@@ -443,15 +267,7 @@ class COCO(object):
         """
         Create indices for quick lookup of annotations, images, and categories.
         """
-        for ann in self.dataset.get("annotations", []):
-            self.anns[ann["id"]] = ann
-            self.imgToAnns[ann["image_id"]].append(ann)
-        for img in self.dataset.get("images", []):
-            self.imgs[img["id"]] = img
-        for cat in self.dataset.get("categories", []):
-            self.cats[cat["id"]] = cat
-        for ann in self.dataset.get("annotations", []):
-            self.catToImgs[ann["category_id"]].append(ann["image_id"])
+        pass
 
     def getAnnIds(self, imgIds=[], catIds=[], areaRng=[]):
         """
@@ -462,18 +278,7 @@ class COCO(object):
         :param areaRng: Range of area sizes to filter annotations. (list of int)
         :return: List of annotation IDs that match the conditions. (list of int)
         """
-        imgIds = imgIds if _isArrayLike(imgIds) else [imgIds]
-        catIds = catIds if _isArrayLike(catIds) else [catIds]
-
-        annIds = []
-        for imgId in imgIds:
-            anns = self.imgToAnns[imgId]
-            for ann in anns:
-                if (not catIds or ann["category_id"] in catIds) and (
-                    not areaRng or areaRng[0] <= ann["area"] <= areaRng[1]
-                ):
-                    annIds.append(ann["id"])
-        return annIds
+        pass
 
     def getCatIds(self, catNms=[], supNms=[], catIds=[]):
         """
@@ -484,17 +289,7 @@ class COCO(object):
         :param catIds: List of category IDs or a single category ID to filter. (int or list of int)
         :return: List of category IDs that match the conditions. (list of int)
         """
-        catIds = catIds if _isArrayLike(catIds) else [catIds]
-
-        catIdsList = []
-        for catId, cat in self.cats.items():
-            if (
-                (not catNms or cat["name"] in catNms)
-                and (not supNms or cat["supercategory"] in supNms)
-                and (not catIds or catId in catIds)
-            ):
-                catIdsList.append(catId)
-        return catIdsList
+        pass
 
     def getImgIds(self, imgIds=[], catIds=[]):
         """
@@ -504,18 +299,7 @@ class COCO(object):
         :param catIds: List of category IDs or a single category ID to filter. (int or list of int)
         :return: List of image IDs that match the conditions. (list of int)
         """
-        imgIds = imgIds if _isArrayLike(imgIds) else [imgIds]
-        catIds = catIds if _isArrayLike(catIds) else [catIds]
-
-        imgIdsList = set(imgIds) if imgIds else set(self.imgs.keys())
-
-        if catIds:
-            catIdsList = set()
-            for catId in catIds:
-                catIdsList.update(self.catToImgs[catId])
-            imgIdsList &= catIdsList
-
-        return list(imgIdsList)
+        pass
 
     def loadAnns(self, ids=List[int]):
         """
@@ -524,9 +308,7 @@ class COCO(object):
         :param ids: List of annotation IDs or a single annotation ID to load. (int or list of int)
         :return: List of annotation dictionaries corresponding to the IDs. (list of dict)
         """
-        ids = ids if _isArrayLike(ids) else [ids]
-
-        return [self.anns[id] for id in ids]
+        pass
 
     def loadImgs(self, ids=List[int]):
         """
@@ -535,9 +317,7 @@ class COCO(object):
         :param ids: List of image IDs or a single image ID to load. (int or list of int)
         :return: List of image dictionaries corresponding to the IDs. (list of dict)
         """
-        ids = ids if _isArrayLike(ids) else [ids]
-
-        return [self.imgs[id] for id in ids]
+        pass
 
     def annToMask(self, ann, img_size):
         """
@@ -547,4 +327,4 @@ class COCO(object):
         :param img_size: Size of the image as (width, height). (tuple of int)
         :return: Binary mask as a numpy array. (np.ndarray)
         """
-        return create_mask_from_segmentation(ann["segmentation"], (img_size[1], img_size[0]))
+        pass

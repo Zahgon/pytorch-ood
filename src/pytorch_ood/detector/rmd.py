@@ -77,14 +77,7 @@ class RMD(Mahalanobis):
 
         :param data_loader: data loader with training data
         """
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        z, y = extract_features(data_loader, self.model, device=device)
-        return self.fit_features(z, y)
+        pass
 
     def fit_features(self: Self, z: Tensor, y: Tensor) -> Self:
         """
@@ -94,47 +87,19 @@ class RMD(Mahalanobis):
         :param y: class labels
         :return:
         """
-        device = self.device or z.device
-
-        # y = y.to(device)
-        known = is_known(y)
-
-        super(RMD, self).fit_features(z, y)
-
-        z_known = z[known].to(device)
-
-        log.debug("Fitting background gaussian.")
-        self.background_mu = z_known.mean(dim=0)
-        self.background_cov = (z_known - self.background_mu).T.mm(z_known - self.background_mu)
-        self.background_cov += (
-            torch.eye(self.background_cov.shape[0], device=self.background_cov.device) * 1e-6
-        )
-
-        self.background_precision = torch.linalg.inv(self.background_cov)
-        return self
+        pass
 
     def _background_score(self, z: Tensor) -> Tensor:
-        centered_z = z - self.background_mu
-        return torch.mm(torch.mm(centered_z, self.background_precision), centered_z.t()).diag()
+        pass
 
     def _class_score(self, z, k):
-        centered_z = z - self.mu[k]
-        return torch.mm(torch.mm(centered_z, self.precision), centered_z.t()).diag()
+        pass
 
     def _calc_gaussian_scores(self, z: Tensor) -> Tensor:
         """
         This is written a bit differently compared to the mahalanobis paper
         """
-        # mean over feature maps
-        features = z.view(z.size(0), z.size(1), -1)
-        features = torch.mean(features, 2)
-        md_k = []
-
-        for clazz in range(self.n_classes):
-            score = self._class_score(features, clazz)
-            md_k.append(score.view(-1, 1))
-
-        return torch.cat(md_k, 1)
+        pass
 
     def predict_features(self, z: Tensor) -> Tensor:
         """
@@ -142,25 +107,10 @@ class RMD(Mahalanobis):
 
         :param z: features, as given by the model.
         """
-
-        if self.mu is None:
-            raise RequiresFittingException
-
-        md_k = self._calc_gaussian_scores(z)
-        md_0 = self._background_score(z)
-
-        score = torch.min(md_k - md_0.view(-1, 1), dim=1).values
-        return score
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
         :param x: input tensor
         """
-        if self.model is None:
-            raise ModelNotSetException
-
-        if self.eps > 0:
-            x = self._odin_preprocess(x, x.device)
-
-        features = self.model(x)
-        return self.predict_features(features)
+        pass

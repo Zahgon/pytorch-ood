@@ -81,17 +81,7 @@ class PNML(FeaturesDetector):
 
         :param data_loader: data loader with training data
         """
-        if self.backbone is None:
-            raise ModelNotSetException()
-
-        device = self.device
-        if device is None:
-            device = "cpu"
-            log.warning(f"No device set. Will use '{device}'.")
-            self.to(device)
-
-        z, y = extract_features(data_loader, self.backbone, device)
-        return self.fit_features(z, y)
+        pass
 
     def fit_features(self: Self, z: Tensor, labels: Tensor) -> Self:
         """
@@ -102,29 +92,13 @@ class PNML(FeaturesDetector):
         :param z: training features
         :param labels: class labels
         """
-        known = is_known(labels)
-        if not known.any():
-            raise ValueError("No ID samples found.")
-
-        target_device = self.device or z.device
-
-        z = z[known].detach().cpu().float()
-        z = torch.nn.functional.normalize(z, p=2, dim=1)
-
-        x_pinv = torch.linalg.pinv(z)
-        self._feature_projector = (x_pinv @ x_pinv.T).to(target_device)
-        self._log_num_classes = None
-        return self
+        pass
 
     def predict(self, x: Tensor) -> Tensor:
         """
         :param x: input tensor, will be passed through the backbone
         """
-        if self.backbone is None:
-            raise ModelNotSetException()
-
-        z = self.backbone(x)
-        return self.predict_features(z)
+        pass
 
     def predict_features(self, z: Tensor) -> Tensor:
         """
@@ -133,26 +107,4 @@ class PNML(FeaturesDetector):
         :param z: penultimate-layer features
         :return: outlier scores (higher = more OOD)
         """
-        if self.head is None:
-            raise ModelNotSetException(msg="When using predict_features(), head must not be None")
-
-        if self._feature_projector is None:
-            raise RequiresFittingException()
-
-        device = self._feature_projector.device
-        z = z.detach().to(device).float()
-        z = torch.nn.functional.normalize(z, p=2, dim=1)
-
-        probs = torch.softmax(self.head(z), dim=1)
-        probs = probs.clamp(min=self.eps, max=1.0 - self.eps)
-
-        x_proj = (z @ self._feature_projector * z).sum(dim=1)
-        x_t_g = x_proj / (1.0 + x_proj)
-
-        regret_terms = probs / (probs + (1.0 - probs) * probs.pow(x_t_g.unsqueeze(1)))
-        regret = torch.log(regret_terms.sum(dim=1))
-
-        if self._log_num_classes is None:
-            self._log_num_classes = torch.log(torch.tensor(float(probs.shape[1]), device=device))
-
-        return regret / self._log_num_classes
+        pass
